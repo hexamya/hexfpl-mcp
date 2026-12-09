@@ -41,8 +41,9 @@ The output score_candidates matches the optimizer input shape, but omits
 unavailable estimates. Do not fill missing scores with zero or treat a
 partial pool as all players. Confirm same season, target and candidate coverage.
 
-## Next: historical evaluation
+## Historical evaluation
 
+The offline CLI is implemented; see [backtesting guide](backtesting.md).
 Use frozen, authorized snapshots captured before each deadline and a separate
 final outcome dataset. Evaluate both methods on the same player/gameweek pairs,
 chronologically, with coverage and MAE/RMSE/bias. Compare against simple mean

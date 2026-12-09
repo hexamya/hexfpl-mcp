@@ -21,3 +21,4 @@
 !src/hexfpl_mcp/optimization.py
 !src/hexfpl_mcp/squad_optimizer.py
 !src/hexfpl_mcp/forecast.py
+!src/hexfpl_mcp/backtest.py

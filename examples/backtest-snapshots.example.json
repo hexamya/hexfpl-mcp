@@ -1,0 +1,109 @@
+[
+  {
+    "season": "2024/25",
+    "target_gameweek": 4,
+    "as_of_utc": "2024-09-10T12:00:00Z",
+    "deadline_utc": "2024-09-14T10:00:00Z",
+    "players": [
+      {
+        "player_id": 1,
+        "history_complete": true,
+        "target_fixture_ids": [
+          10,
+          11
+        ],
+        "history": [
+          {
+            "fixture_id": 1,
+            "gameweek": 1,
+            "kickoff_utc": "2024-08-17T15:00:00Z",
+            "available_at_utc": "2024-08-18T12:00:00Z",
+            "points": 2,
+            "minutes": 90
+          },
+          {
+            "fixture_id": 2,
+            "gameweek": 2,
+            "kickoff_utc": "2024-08-24T15:00:00Z",
+            "available_at_utc": "2024-08-25T12:00:00Z",
+            "points": 0,
+            "minutes": 0
+          },
+          {
+            "fixture_id": 3,
+            "gameweek": 3,
+            "kickoff_utc": "2024-08-31T15:00:00Z",
+            "available_at_utc": "2024-09-01T12:00:00Z",
+            "points": 10,
+            "minutes": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "season": "2024/25",
+    "target_gameweek": 5,
+    "as_of_utc": "2024-09-20T12:00:00Z",
+    "deadline_utc": "2024-09-21T10:00:00Z",
+    "players": [
+      {
+        "player_id": 1,
+        "history_complete": true,
+        "target_fixture_ids": [
+          12
+        ],
+        "history": [
+          {
+            "fixture_id": 1,
+            "gameweek": 1,
+            "kickoff_utc": "2024-08-17T15:00:00Z",
+            "available_at_utc": "2024-08-18T12:00:00Z",
+            "points": 2,
+            "minutes": 90
+          },
+          {
+            "fixture_id": 2,
+            "gameweek": 2,
+            "kickoff_utc": "2024-08-24T15:00:00Z",
+            "available_at_utc": "2024-08-25T12:00:00Z",
+            "points": 0,
+            "minutes": 0
+          },
+          {
+            "fixture_id": 3,
+            "gameweek": 3,
+            "kickoff_utc": "2024-08-31T15:00:00Z",
+            "available_at_utc": "2024-09-01T12:00:00Z",
+            "points": 10,
+            "minutes": 90
+          },
+          {
+            "fixture_id": 10,
+            "gameweek": 4,
+            "kickoff_utc": "2024-09-14T15:00:00Z",
+            "available_at_utc": "2024-09-15T12:00:00Z",
+            "points": 4,
+            "minutes": 90
+          },
+          {
+            "fixture_id": 11,
+            "gameweek": 4,
+            "kickoff_utc": "2024-09-17T15:00:00Z",
+            "available_at_utc": "2024-09-18T12:00:00Z",
+            "points": 4,
+            "minutes": 90
+          }
+        ]
+      },
+      {
+        "player_id": 2,
+        "history_complete": false,
+        "target_fixture_ids": [
+          12
+        ],
+        "history": []
+      }
+    ]
+  }
+]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev5 — development
+
+- Offline fixed-parameter chronological backtesting CLI, separate outcome input, paired MAE/RMSE/bias/skill and coverage summaries by gameweek and fixture count.
+- Synthetic two-round example, validation and regression tests. Real historical provenance and predictive accuracy remain unverified.
+
 ## 0.4.0.dev4 — development
 
 - Experimental offline point estimators: linear recency weighted mean and simple mean baseline, explicit snapshot timestamps and schedule/coverage checks.

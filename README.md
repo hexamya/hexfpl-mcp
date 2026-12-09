@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.4.0.dev4.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.4.0.dev5.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -94,6 +94,14 @@ Returns solver status, upper bound and relative gap when available, or explicit 
 ## Experimental expected-points baseline (offline)
 
 `estimate_points(snapshot, window=5, min_history=3)` estimates next-gameweek points from explicit pre-deadline snapshots, without live requests. Uses linearly recency-weighted historical fixture points times the declared target fixture count, alongside an unweighted mean baseline. Strict timestamp, duplicate and target-overlap checks; unknown forecasts remain null. The output includes optimizer-compatible score candidates for available estimates. This is an unvalidated baseline, not a calibrated predictive model; it does not model injuries, opponent strength or projected minutes. Caller-attested timestamps and coverage cannot establish historical data integrity. See [forecast design](docs/forecast.md) and [synthetic input](examples/forecast-snapshot.example.json).
+
+## Historical backtesting (offline CLI)
+
+```sh
+hexfpl-backtest --snapshots examples/backtest-snapshots.example.json --outcomes examples/backtest-outcomes.example.json > report.json
+```
+
+Evaluate fixed-parameter chronological snapshots against separately supplied final points. Report paired MAE, RMSE, bias, relative MAE skill and coverage overall, by round and by scheduled fixture count. No API requests, tuning or imputation. The included sample is synthetic; genuine historical accuracy remains unverified. See [backtesting guide](docs/backtesting.md). The CLI avoids sending bulk data through MCP.
 
 ## Tools
 
