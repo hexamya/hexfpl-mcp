@@ -6,7 +6,7 @@ or fail. The CI protocol suite is independent of this matrix.
 
 | Scenario | Expected behavior | Network |
 |---|---|---|
-| Inspect server tool list | 16 stdio or 13 HTTP tools, read-only annotations, output schemas | None |
+| Inspect server tool list | 17 stdio or 14 HTTP tools, read-only annotations, output schemas | None |
 | Check unconfigured local account | get_account_status returns unavailable, unauthenticated, null timestamps | None |
 | Read recent-window reference | Distinguishes gameweeks, documented matches and appearances | None |
 | Retrieve transfer_research prompt with fictional names | Returns instructions, does not run tools | None |

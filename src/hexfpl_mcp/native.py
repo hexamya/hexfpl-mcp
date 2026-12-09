@@ -42,6 +42,7 @@ def register_native(mcp):
             "player_research": ["search_players", "compare_players", "get_fixture_outlook"],
             "manager_review": ["get_manager_profile", "get_manager_team", "get_manager_history"],
             "captain_research": ["search_players", "analyze_captains"],
+            "transfer_scenarios": ["evaluate_transfer_scenarios", "compare_players", "get_fixture_outlook"],
             "local_team_review_stdio_only": ["get_account_status", "get_my_team", "preview_lineup"],
             "limits": ["Discovery is season-wide, not last-N ranking.",
                        "Public picks are deadline snapshots, not editable teams.",

@@ -27,7 +27,7 @@ def test_tool_discovery():
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
                     "get_manager_history", "preview_lineup",
-                    "get_account_status", "get_my_profile", "get_my_team", "analyze_captains",
+                    "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))

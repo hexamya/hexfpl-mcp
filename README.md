@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.4.0.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.4.0.dev1.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -35,13 +35,13 @@ The default transport remains stdio. To launch the local HTTP server:
 hexfpl-mcp --transport streamable-http --port 8000
 ```
 
-Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 13 public-data tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
+Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 14 public-data tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
 
 This is a trusted-local development transport, not an authenticated public service. Do not tunnel, reverse-proxy or expose it to the internet. Public remote deployment requires authorization, TLS, authentication, request limits and deployment-specific security review. Live FPL access still requires provider permission. CI exercises a real loopback connection, protocol discovery, reference reads, prompt retrieval and rejection of untrusted Host/Origin and local-account tool calls; it makes no live FPL requests.
 
 ## MCP-native experience
 
-The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 16 tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools are explicitly marked closed-world; public-data tools are open-world. Resources and prompts are network-free and never include account details.
+The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 17 tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools are explicitly marked closed-world; public-data tools are open-world. Resources and prompts are network-free and never include account details.
 
 Resources:
 - `hexfpl://reference/metrics` — metrics, units and interpretation.
@@ -53,11 +53,11 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 16 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 17 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
 
 ## Structured outputs
 
-All 16 tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
+All 17 tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
 
 CI verifies tool discovery schemas and synthetic public-tool round trips over stdio, with no live FPL calls. Clients must inspect the advertised schema and handle MCP errors separately.
 
@@ -67,7 +67,19 @@ CI verifies tool discovery schemas and synthetic public-tool round trips over st
 
 All observations include documented zero-minute rows where available. Hauls are fixture-level, not gameweek-level; no assumption is made about missing appearances or current club history before transfers. FDR, ownership and fixture count are not combined into an arbitrary score. No expected-points model or automatic captain assignment. See [decision intelligence design](docs/v0.4-design.md).
 
+## Transfer scenarios (v0.4)
+
+Use `evaluate_transfer_scenarios` to compare 1–5 independent normal in-season transfer plans. Each move supplies an outgoing ID, incoming ID and selling price in GBP millions (or null if unknown). Example arguments:
+
+```json
+{"squad":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"scenarios":[{"moves":[{"out_id":8,"in_id":16,"selling_price_m":6.0}]}],"bank_m":1.5,"free_transfers":1,"transfers_already_made":0}
+```
+
+IDs and prices are illustrative. Buy prices come from the current catalog; selling prices, bank, remaining free transfers and confirmed transfers this gameweek are caller-supplied and unverified. All monetary calculations use integer tenths. Checks final squad quotas, three-per-club limit, ownership within the supplied squad and ordinary 20-transfer cap. Additional hit is four points per transfer beyond remaining free transfers. Unknown inputs remain null and prevent a complete feasibility claim. Scenario statuses: invalid, undetermined, feasible_under_assumptions. No chip, first-deadline, forecast, account verification or execution. See [official rules](https://fantasy.premierleague.com/help/rules) and [FAQs](https://fantasy.premierleague.com/help/faqs).
+
 ## Tools
+
+- `evaluate_transfer_scenarios(squad, scenarios, bank_m=None, free_transfers=None, transfers_already_made=None)`
 
 - `analyze_captains(player_ids, n=5, min_minutes=270, rank_by="points_per_fixture")`
 

@@ -91,6 +91,7 @@ def test_public_tool_contracts_over_stdio():
                     ("find_differentials", {}, "result"),
                     ("get_gameweek", {}, "next"),
                     ("analyze_captains", {"player_ids": [1, 2], "n": 1, "min_minutes": 0}, "candidates"),
+                    ("evaluate_transfer_scenarios", {"squad": list(range(1,16)), "scenarios": [{"moves": [{"out_id": 1, "in_id": 999, "selling_price_m": None}]}]}, "scenarios"),
                     ("get_player_stats", {"player_id": 1}, "analysis"),
                     ("compare_players", {"player_ids": [1, 2]}, "players"),
                     ("get_fixtures", {"gameweek": 1}, "result"),

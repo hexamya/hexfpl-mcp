@@ -4,7 +4,9 @@ from .native import register_native
 from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonResult,
                       FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
-                      LocalProfile, LocalTeam, CaptainResult)
+                      LocalProfile, LocalTeam, CaptainResult, TransferScenarioInput,
+                      TransferScenariosResult)
+from .transfers import evaluate as evaluate_transfers, validate_inputs as validate_transfer_inputs
 from .captain import CaptainMetric, validate_candidates, next_event, assess
 from .client import FPLClient
 from .analytics import cards, search, differentials, Position, SortMetric, SortOrder
@@ -232,10 +234,26 @@ def analyze_captains(player_ids: list[int], n: int = 5, min_minutes: int = 270,
     return result
 
 
+@mcp.tool(annotations=PUBLIC_READ)
+def evaluate_transfer_scenarios(squad: list[int], scenarios: list[TransferScenarioInput],
+                                bank_m: float | None = None, free_transfers: int | None = None,
+                                transfers_already_made: int | None = None) -> TransferScenariosResult:
+    """Evaluate 1–5 independent normal-transfer scenarios from the same 15-player squad. Each move has out_id, in_id, and caller-supplied selling_price_m (null if unknown). Bank is GBP millions in 0.1m increments; free_transfers means remaining free transfers now, transfers_already_made means already confirmed this gameweek. Checks final position/club quotas, budget, 20-transfer cap, additional 4-point hits and unknown data. No chip/first-deadline simulation, forecasts, account access or submission."""
+    validate_transfer_inputs(squad, scenarios, bank_m, free_transfers, transfers_already_made)
+    result = evaluate_transfers(client.bootstrap(), squad, scenarios, bank_m, free_transfers, transfers_already_made)
+    result["provenance"] = {"source": "FPL bootstrap-static and caller-supplied assumptions",
+                            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds": 120,
+                            "rules": "https://fantasy.premierleague.com/help/rules",
+                            "note": "Conditional financial and structural checks; no account verification."}
+    return result
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
     get_manager_team, get_manager_history, preview_lineup, analyze_captains,
+    evaluate_transfer_scenarios,
 )
 
 

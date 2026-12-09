@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev1 — development
+
+- Independent transfer scenario evaluation: conditional affordability, final squad constraints, ordinary transfer cap and incremental points hits, using explicitly supplied account assumptions.
+- Typed outputs, unknown-data states and regression tests. No account mutation or forecast.
+
 ## 0.4.0.dev0 — development
 
 - Captain research tool: bounded candidate comparison, explicit historical ranking, fixture-level haul/low-return frequency and volatility, upcoming schedule and availability evidence.

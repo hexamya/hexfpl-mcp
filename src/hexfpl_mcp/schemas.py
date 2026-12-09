@@ -463,3 +463,57 @@ class CaptainResult(TypedDict):
     method: Literal["descriptive_historical_ranking"]
     warnings: list[str]
     provenance: Provenance
+
+
+class TransferMoveInput(TypedDict):
+    out_id: int
+    in_id: int
+    selling_price_m: float | None
+
+
+class TransferScenarioInput(TypedDict):
+    moves: list[TransferMoveInput]
+
+
+class TransferPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    position: str | None
+    club: str | None
+    status: str | None
+
+
+# Use functional syntax to preserve the JSON key "in".
+TransferMoveResult = TypedDict("TransferMoveResult", {
+    "out": TransferPlayer, "in": TransferPlayer,
+    "selling_price_m": float | None, "buy_price_m": float | None,
+})
+
+
+class TransferScenarioResult(TypedDict):
+    scenario: int
+    transfer_count: int
+    moves: list[TransferMoveResult]
+    resulting_squad: list[int]
+    sale_proceeds_m: float | None
+    buy_cost_m: float | None
+    bank_after_m: float | None
+    additional_hit_points: int | None
+    free_transfers_remaining: int | None
+    break_even_points_gain: int | None
+    status: Literal["invalid", "undetermined", "feasible_under_assumptions"]
+    unknown_inputs: list[str]
+    errors: list[dict]
+    warnings: list[dict]
+
+
+class TransferScenariosResult(TypedDict):
+    mode: Literal["normal_transfers"]
+    input_source: Literal["caller_supplied_unverified"]
+    bank_before_m: float | None
+    free_transfers_before: int | None
+    transfers_already_made: int | None
+    scenarios: list[TransferScenarioResult]
+    submitted: Literal[False]
+    warnings: list[str]
+    provenance: Provenance
