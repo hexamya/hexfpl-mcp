@@ -1,5 +1,7 @@
 """Chronological, paired offline evaluation of fixed point-in-time baselines."""
 import argparse
+import hashlib
+from importlib.metadata import version, PackageNotFoundError
 import json
 from datetime import datetime, timezone
 from math import sqrt
@@ -121,7 +123,7 @@ def _read(path):
         data = fh.read(MAX_FILE_BYTES+1)
     if len(data)>MAX_FILE_BYTES:
         raise ValueError("Input file exceeds 64 MiB")
-    return json.loads(data)
+    return json.loads(data), hashlib.sha256(data).hexdigest()
 
 
 def main():
@@ -132,7 +134,19 @@ def main():
     parser.add_argument("--min-history", type=int, default=3)
     args = parser.parse_args()
     try:
-        result = evaluate(_read(args.snapshots), _read(args.outcomes), args.window, args.min_history)
+        snapshots, snapshots_hash = _read(args.snapshots)
+        outcomes, outcomes_hash = _read(args.outcomes)
+        result = evaluate(snapshots, outcomes, args.window, args.min_history)
+        try:
+            package_version = version("hexfpl-mcp")
+        except PackageNotFoundError:
+            package_version = None
+        result["reproducibility"] = {
+            "package_version": package_version,
+            "snapshots_sha256": snapshots_hash,
+            "outcomes_sha256": outcomes_hash,
+            "hash_note": "Hashes identify exact input bytes; do not verify rights or authentic capture times.",
+        }
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         parser.error("Invalid or unreadable evaluation input; check docs/backtesting.md and the example files")
     print(json.dumps(result, indent=2, allow_nan=False))

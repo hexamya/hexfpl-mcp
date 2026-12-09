@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0.dev0 — development
+
+- Historical source assessment and preregistered baseline evaluation protocol.
+- Backtest reports record input SHA-256 hashes and package version; CI emits a synthetic report artifact.
+- Real data authorization and point-in-time provenance remain unresolved. No empirical accuracy claim.
+
 ## 0.4.0.dev5 — development
 
 - Offline fixed-parameter chronological backtesting CLI, separate outcome input, paired MAE/RMSE/bias/skill and coverage summaries by gameweek and fixture count.

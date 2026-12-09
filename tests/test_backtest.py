@@ -87,3 +87,15 @@ def test_cli():
         "--outcomes",str(ROOT/"backtest-outcomes.example.json")],
         capture_output=True,text=True,check=True)
     assert json.loads(result.stdout)["overall"]["paired"] == 2
+
+
+def test_cli_input_hashes():
+    import hashlib
+    snapshots = ROOT / "backtest-snapshots.example.json"
+    outcomes = ROOT / "backtest-outcomes.example.json"
+    r = subprocess.run([sys.executable,"-m","hexfpl_mcp.backtest",
+        "--snapshots",str(snapshots),"--outcomes",str(outcomes)],
+        capture_output=True,text=True,check=True)
+    provenance = json.loads(r.stdout)["reproducibility"]
+    assert provenance["snapshots_sha256"] == hashlib.sha256(snapshots.read_bytes()).hexdigest()
+    assert provenance["outcomes_sha256"] == hashlib.sha256(outcomes.read_bytes()).hexdigest()

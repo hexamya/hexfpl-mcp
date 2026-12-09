@@ -50,3 +50,5 @@ The evaluator validates declared timestamps, not source authenticity.
 It cannot prove absence of retrospective revision leakage, coverage bias,
 or correctness of historical fixtures and IDs. A real dataset and a
 documented acquisition process are required before making accuracy claims.
+
+The CLI report includes SHA-256 of the exact input files and the installed package version. Record source revisions and authorization separately; hashes are not proof of provenance.

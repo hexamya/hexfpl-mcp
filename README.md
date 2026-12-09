@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.4.0.dev5.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.5.0.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -94,6 +94,10 @@ Returns solver status, upper bound and relative gap when available, or explicit 
 ## Experimental expected-points baseline (offline)
 
 `estimate_points(snapshot, window=5, min_history=3)` estimates next-gameweek points from explicit pre-deadline snapshots, without live requests. Uses linearly recency-weighted historical fixture points times the declared target fixture count, alongside an unweighted mean baseline. Strict timestamp, duplicate and target-overlap checks; unknown forecasts remain null. The output includes optimizer-compatible score candidates for available estimates. This is an unvalidated baseline, not a calibrated predictive model; it does not model injuries, opponent strength or projected minutes. Caller-attested timestamps and coverage cannot establish historical data integrity. See [forecast design](docs/forecast.md) and [synthetic input](examples/forecast-snapshot.example.json).
+
+## Empirical evaluation (v0.5)
+
+See the [historical data source assessment](docs/data-sources.md) and [evaluation protocol](docs/evaluation-protocol.md). CI produces a synthetic backtest report, with exact input hashes. Real historical data authorization, provenance and empirical results remain open gates; no claims of real-world predictive improvement.
 
 ## Historical backtesting (offline CLI)
 
