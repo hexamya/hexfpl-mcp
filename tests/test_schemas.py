@@ -44,8 +44,8 @@ from hexfpl_mcp import server
 class FakeClient:
     def bootstrap(self):
         return {"teams": [{"id": 1, "short_name": "A"}, {"id": 2, "short_name": "B"}],
-                "element_types": [{"id": 3, "singular_name_short": "MID"}],
-                "elements": [{"id": i, "web_name": f"P{i}", "team": 1, "element_type": 3,
+                "element_types": [{"id": j, "singular_name_short": p} for j,p in enumerate(("GKP","DEF","MID","FWD"),1)],
+                "elements": [{"id": i, "web_name": f"P{i}", "team": 1, "element_type": (3 if i <= 2 or 10 <= i <= 12 else 1 if i <= 4 else 2 if i <= 9 else 4),
                               "now_cost": 60, "minutes": 450, "total_points": i,
                               "expected_goals": "2", "expected_assists": "1",
                               "selected_by_percent": "4", "status": "a", "form": "5"}
@@ -92,6 +92,7 @@ def test_public_tool_contracts_over_stdio():
                     ("get_gameweek", {}, "next"),
                     ("analyze_captains", {"player_ids": [1, 2], "n": 1, "min_minutes": 0}, "candidates"),
                     ("evaluate_transfer_scenarios", {"squad": list(range(1,16)), "scenarios": [{"moves": [{"out_id": 1, "in_id": 999, "selling_price_m": None}]}]}, "scenarios"),
+                    ("optimize_starting_xi", {"players": [{"player_id": i, "score": float(i)} for i in range(1,16)]}, "best"),
                     ("get_player_stats", {"player_id": 1}, "analysis"),
                     ("compare_players", {"player_ids": [1, 2]}, "players"),
                     ("get_fixtures", {"gameweek": 1}, "result"),

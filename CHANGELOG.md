@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev2 — development
+
+- Exact fixed-squad XI optimizer with normal captain multiplier, all legal formations, optional hard locks, exact score arithmetic, deterministic ties and formation alternatives.
+- Typed tool contract, synthetic unit/protocol tests, no solver dependency or invented forecasts.
+
 ## 0.4.0.dev1 — development
 
 - Independent transfer scenario evaluation: conditional affordability, final squad constraints, ordinary transfer cap and incremental points hits, using explicitly supplied account assumptions.

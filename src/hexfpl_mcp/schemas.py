@@ -517,3 +517,50 @@ class TransferScenariosResult(TypedDict):
     submitted: Literal[False]
     warnings: list[str]
     provenance: Provenance
+
+
+class ScoredPlayerInput(TypedDict):
+    player_id: int
+    score: float
+
+
+class OptimizedPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    position: Literal["GKP", "DEF", "MID", "FWD"]
+    club: str | None
+    status: str | None
+    score: float
+
+
+class OptimalLineup(TypedDict):
+    formation: str
+    starting_xi: list[OptimizedPlayer]
+    bench: list[OptimizedPlayer]
+    captain_id: int
+    vice_captain_id: int
+    base_score: float
+    captain_bonus: float
+    objective_value: float
+
+
+class FormationAlternative(TypedDict):
+    formation: str
+    starting_ids: list[int]
+    captain_id: int
+    objective_value: float
+
+
+class LineupOptimizationResult(TypedDict):
+    status: Literal["optimal", "infeasible"]
+    objective: Literal["sum_starting_scores_plus_captain_score"]
+    score_source: Literal["caller_supplied_unverified"]
+    combinations_checked: int
+    feasible_lineups: int
+    best: OptimalLineup | None
+    formation_alternatives: list[FormationAlternative]
+    must_start: list[int]
+    must_bench: list[int]
+    submitted: Literal[False]
+    warnings: list[str]
+    provenance: Provenance

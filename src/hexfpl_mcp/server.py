@@ -5,7 +5,8 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
                       LocalProfile, LocalTeam, CaptainResult, TransferScenarioInput,
-                      TransferScenariosResult)
+                      TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult)
+from .optimization import optimize, validate_inputs as validate_optimization_inputs
 from .transfers import evaluate as evaluate_transfers, validate_inputs as validate_transfer_inputs
 from .captain import CaptainMetric, validate_candidates, next_event, assess
 from .client import FPLClient
@@ -249,11 +250,25 @@ def evaluate_transfer_scenarios(squad: list[int], scenarios: list[TransferScenar
     return result
 
 
+@mcp.tool(annotations=PUBLIC_READ)
+def optimize_starting_xi(players: list[ScoredPlayerInput], must_start: list[int] | None = None,
+                         must_bench: list[int] | None = None) -> LineupOptimizationResult:
+    """Exactly maximize sum of 11 starter scores plus one extra captain score for a fixed legal 15-player squad. Each input contains player_id and caller-supplied single-gameweek score (finite, -1000 to 1000, up to 4 decimals). Optional must_start and must_bench locks. Enumerates all 1365 XI subsets and returns the best legal lineup per feasible formation. Vice and bench are score-ranked heuristics, not optimized autosub probabilities. No forecast, chip, transfer or account mutation."""
+    validate_optimization_inputs(players, must_start, must_bench)
+    result = optimize(client.bootstrap(), players, must_start, must_bench)
+    result["provenance"] = {"source": "FPL bootstrap-static and caller-supplied objective scores",
+                            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds": 120,
+                            "rules": "https://fantasy.premierleague.com/help/rules",
+                            "note": "Exact optimum for specified objective and fixed squad only."}
+    return result
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
     get_manager_team, get_manager_history, preview_lineup, analyze_captains,
-    evaluate_transfer_scenarios,
+    evaluate_transfer_scenarios, optimize_starting_xi,
 )
 
 

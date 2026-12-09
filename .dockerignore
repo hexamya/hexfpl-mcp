@@ -18,3 +18,4 @@
 !src/hexfpl_mcp/squad.py
 !src/hexfpl_mcp/captain.py
 !src/hexfpl_mcp/transfers.py
+!src/hexfpl_mcp/optimization.py
