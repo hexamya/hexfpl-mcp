@@ -18,11 +18,13 @@ def test_public_profile_minimizes_personal_data():
     result = normalize_profile(123, {"id": 123, "name": "Test team",
                                    "summary_overall_rank": 12345,
                                    "last_deadline_bank": 0, "last_deadline_value": 1015,
-                                   "player_first_name": "Private", "email": "private@example.test"})
+                                   "player_first_name": "SyntheticIdentityXYZ", "email": "private@example.test"})
     assert result["overall_rank"] == 12345
     assert result["last_deadline"]["bank_m"] == 0
     assert result["last_deadline"]["team_value_m"] == 101.5
-    assert "Private" not in str(result) and "email" not in result
+    assert "SyntheticIdentityXYZ" not in str(result)
+    assert "private@example.test" not in str(result)
+    assert "player_first_name" not in result and "email" not in result
     assert normalize_profile(123, {})["last_deadline"]["bank_m"] is None
     with pytest.raises(ValueError):
         normalize_profile(123, {"id": 456})
