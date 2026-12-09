@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev3 — development
+
+- Optional SciPy/HiGHS MILP new-squad optimizer with budget, quotas, club constraints, locks and captain objective.
+- Bounded solve, status/bound/gap reporting, independently validated incumbents and exhaustive small-pool comparison tests.
+
 ## 0.4.0.dev2 — development
 
 - Exact fixed-squad XI optimizer with normal captain multiplier, all legal formations, optional hard locks, exact score arithmetic, deterministic ties and formation alternatives.

@@ -5,7 +5,9 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
                       LocalProfile, LocalTeam, CaptainResult, TransferScenarioInput,
-                      TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult)
+                      TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
+                      SquadOptimizationResult)
+from .squad_optimizer import optimize_squad as solve_squad, require_solver, validate_inputs as validate_squad_inputs
 from .optimization import optimize, validate_inputs as validate_optimization_inputs
 from .transfers import evaluate as evaluate_transfers, validate_inputs as validate_transfer_inputs
 from .captain import CaptainMetric, validate_candidates, next_event, assess
@@ -264,11 +266,27 @@ def optimize_starting_xi(players: list[ScoredPlayerInput], must_start: list[int]
     return result
 
 
+@mcp.tool(annotations=PUBLIC_READ)
+def optimize_squad(players: list[ScoredPlayerInput], budget_m: float = 100.0,
+                   must_include: list[int] | None = None,
+                   exclude: list[int] | None = None) -> SquadOptimizationResult:
+    """Select a new legal 15-player squad, starting XI and captain from 15–200 scored candidates using MILP. Requires optional solver extra. Budget is current list prices in GBP millions; score is caller-supplied single-gameweek value. Optional inclusion/exclusion locks. Maximizes XI plus extra captain score; bench has zero objective weight. Reports solver status, bound and relative gap; independently validates any incumbent. No forecast, transfers, chip, account access or submission."""
+    validate_squad_inputs(players, budget_m, must_include, exclude)
+    require_solver()
+    result = solve_squad(client.bootstrap(), players, budget_m, must_include, exclude)
+    result["provenance"] = {"source":"FPL bootstrap-static and caller-supplied objective scores",
+                            "analyzed_at_utc":datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds":120,
+                            "rules":"https://fantasy.premierleague.com/help/rules",
+                            "note":"MILP optimum is conditional on candidate pool and objective."}
+    return result
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
     get_manager_team, get_manager_history, preview_lineup, analyze_captains,
-    evaluate_transfer_scenarios, optimize_starting_xi,
+    evaluate_transfer_scenarios, optimize_starting_xi, optimize_squad,
 )
 
 

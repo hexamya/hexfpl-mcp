@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.4.0.dev2.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.4.0.dev3.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -35,13 +35,13 @@ The default transport remains stdio. To launch the local HTTP server:
 hexfpl-mcp --transport streamable-http --port 8000
 ```
 
-Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 15 public-data tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
+Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 16 public-data tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
 
 This is a trusted-local development transport, not an authenticated public service. Do not tunnel, reverse-proxy or expose it to the internet. Public remote deployment requires authorization, TLS, authentication, request limits and deployment-specific security review. Live FPL access still requires provider permission. CI exercises a real loopback connection, protocol discovery, reference reads, prompt retrieval and rejection of untrusted Host/Origin and local-account tool calls; it makes no live FPL requests.
 
 ## MCP-native experience
 
-The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 18 tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools are explicitly marked closed-world; public-data tools are open-world. Resources and prompts are network-free and never include account details.
+The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 19 tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools are explicitly marked closed-world; public-data tools are open-world. Resources and prompts are network-free and never include account details.
 
 Resources:
 - `hexfpl://reference/metrics` — metrics, units and interpretation.
@@ -53,11 +53,11 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 18 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 19 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
 
 ## Structured outputs
 
-All 18 tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
+All 19 tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
 
 CI verifies tool discovery schemas and synthetic public-tool round trips over stdio, with no live FPL calls. Clients must inspect the advertised schema and handle MCP errors separately.
 
@@ -83,7 +83,17 @@ IDs and prices are illustrative. Buy prices come from the current catalog; selli
 
 The objective is the sum of 11 starters' scores plus the captain's score (normal double captaincy). Enumerate all 1,365 XI subsets, reject illegal formations and optional starter/bench locks, and choose the highest objective; tie-break by lexicographically smallest sorted XI IDs and highest scoring captain (lowest ID on ties). Returns the proven optimum for this specified finite problem and the best lineup for each feasible formation. Vice-captain is the next highest-scoring starter; reserve goalkeeper first, then outfield bench in descending score order. Those latter choices are heuristics, not probabilistic autosub optimization. No predictions, chips, new squad budget, transfers, deadlines or account mutations. Players not marked available are flagged rather than silently excluded; use scores and must_bench to express availability assumptions. Infeasible locks return an explicit status, not a guessed lineup.
 
+## New-squad optimization (optional solver)
+
+Install from the repository with `python -m pip install -e '.[solver]'`. The normal installation and default Docker image remain lightweight; the optimizer returns an actionable error if SciPy/NumPy are absent. Development tests install the solver extra dependencies.
+
+`optimize_squad(players, budget_m=100.0, must_include=None, exclude=None)` selects a 15-player squad, starting XI and normal captain from 15–200 explicitly scored candidates. The model uses binary squad, starter and captain indicators, position quotas, maximum three per club, exact integer price units, budget, and inclusion/exclusion locks. Objective is XI score plus captain score; bench score has zero weight. SciPy/HiGHS runs with a 15-second limit, zero requested relative MIP gap, and one solve at a time per process. All incumbents are independently checked for integrality, budget and constraints.
+
+Returns solver status, upper bound and relative gap when available, or explicit infeasibility/time limit/error. A feasible time-limited result is not a proven optimum. Optimality is solver-reported for the supplied candidate pool, not the full league or actual future scores. Equal optima may differ by solver version; vice and bench order are heuristic. No predictions, chip simulation, account writes, transfers or selling-price calculations. See [design](docs/v0.4-design.md).
+
 ## Tools
+
+- `optimize_squad(players, budget_m=100.0, must_include=None, exclude=None)` (optional solver extra)
 
 - `optimize_starting_xi(players, must_start=None, must_bench=None)`
 

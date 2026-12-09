@@ -564,3 +564,28 @@ class LineupOptimizationResult(TypedDict):
     submitted: Literal[False]
     warnings: list[str]
     provenance: Provenance
+
+
+class OptimalSquad(OptimalLineup):
+    squad_ids: list[int]
+    cost_m: float
+    budget_remaining_m: float
+
+
+class SquadOptimizationResult(TypedDict):
+    status: Literal["optimal", "feasible_time_limit", "time_limit_no_solution", "infeasible", "solver_error"]
+    solver: Literal["scipy_highs_milp"]
+    solver_status_code: int
+    candidate_count: int
+    budget_m: float
+    time_limit_seconds: int
+    objective: Literal["sum_starting_scores_plus_captain_score"]
+    score_source: Literal["caller_supplied_unverified"]
+    best: OptimalSquad | None
+    objective_upper_bound: float | None
+    relative_gap: float | None
+    must_include: list[int]
+    exclude: list[int]
+    submitted: Literal[False]
+    warnings: list[str]
+    provenance: Provenance
