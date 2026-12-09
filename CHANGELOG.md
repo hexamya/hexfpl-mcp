@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev3 — development
+
+- Multi-stage Docker image with non-root runtime and allowlisted build context.
+- Linux container smoke tests for stdio and trusted-local HTTP; no FPL calls or registry publishing.
+- Deployment documentation and sample local MCP client configuration.
+
 ## 0.3.0.dev2 — development
 
 - Opt-in loopback Streamable HTTP transport, stateless JSON response mode; stdio unchanged.

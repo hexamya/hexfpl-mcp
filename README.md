@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.3.0.dev2.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.3.0.dev3.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -14,6 +14,14 @@ hexfpl-mcp
 ```
 
 The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-mcp` using its absolute executable path. For local inspection: `npx @modelcontextprotocol/inspector hexfpl-mcp`.
+
+## Docker (local development)
+
+```sh
+docker build -t hexfpl-mcp:local .
+```
+
+Use `docker run --rm -i hexfpl-mcp:local` as the MCP client's stdio subprocess (no TTY). The multi-stage image runs as non-root, and an allowlisted build context excludes local data. Trusted-local HTTP on Linux uses host networking because the CLI binds only to loopback. See [container configuration, security flags and platform limitations](docs/deployment.md). CI builds and smoke-tests both transports; no registry publishing or public deployment.
 
 ## Streamable HTTP (local development)
 

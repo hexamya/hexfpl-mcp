@@ -1,0 +1,18 @@
+# Allow only the package build inputs; exclude local account data by default.
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!src/hexfpl_mcp/
+!src/hexfpl_mcp/__init__.py
+!src/hexfpl_mcp/account.py
+!src/hexfpl_mcp/analytics.py
+!src/hexfpl_mcp/client.py
+!src/hexfpl_mcp/fixtures.py
+!src/hexfpl_mcp/manager.py
+!src/hexfpl_mcp/native.py
+!src/hexfpl_mcp/performance.py
+!src/hexfpl_mcp/schemas.py
+!src/hexfpl_mcp/server.py
+!src/hexfpl_mcp/squad.py

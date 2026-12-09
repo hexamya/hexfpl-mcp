@@ -25,3 +25,16 @@ jobs:
       - run: python -m pip wheel --no-deps --wheel-dir dist .
       - run: python -m pip install --force-reinstall --no-deps dist/*.whl
       - run: cd /tmp && python -c 'from hexfpl_mcp.server import mcp; from importlib.metadata import version; print(version("hexfpl-mcp"))'
+
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - run: docker build --tag hexfpl-mcp:ci .
+      - run: python scripts/docker_smoke.py hexfpl-mcp:ci
