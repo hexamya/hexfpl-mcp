@@ -5,6 +5,7 @@ from .performance import Window, Venue, analyze, validate_window
 from .fixtures import FixtureSort, fixture_list, analyze_fixtures, validate_range
 from datetime import datetime, timezone
 from .squad import preview
+from .account import configured_provider, account_status, account_profile, load_account
 from .manager import (normalize_profile, normalize_team, normalize_history,
                       validate_entry, validate_gameweek)
 
@@ -180,6 +181,24 @@ def preview_lineup(squad: list[int], starting_ids: list[int], captain_id: int,
                             "cache_max_age_seconds": 120,
                             "rules": "https://fantasy.premierleague.com/help/rules"}
     return result
+
+
+@mcp.tool()
+def get_account_status() -> dict:
+    """Check whether an optional local manual account snapshot is available. Not an FPL login or authentication check."""
+    return account_status(configured_provider())
+
+
+@mcp.tool()
+def get_my_profile() -> dict:
+    """Read the entry ID, season and timestamp from the configured local user-supplied snapshot. No credentials or verified account ownership."""
+    return account_profile(configured_provider())
+
+
+@mcp.tool()
+def get_my_team() -> dict:
+    """Read manually supplied squad, selling prices, purchase prices, bank, free transfers and chip status from the configured local snapshot. Values may be stale; no live authentication or submission. Unknown finances remain null."""
+    return load_account(configured_provider())
 
 
 def main():

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "entry_id": 123,
+  "season": "2026/27",
+  "as_of_utc": "2026-12-01T12:00:00Z",
+  "gameweek": 14,
+  "bank_tenths": 12,
+  "free_transfers": 2,
+  "picks": [
+    {
+      "player_id": 1,
+      "position": 1,
+      "is_captain": true,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 2,
+      "position": 2,
+      "is_captain": false,
+      "is_vice_captain": true,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 3,
+      "position": 3,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 4,
+      "position": 4,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 5,
+      "position": 5,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 6,
+      "position": 6,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 7,
+      "position": 7,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 8,
+      "position": 8,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 9,
+      "position": 9,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 10,
+      "position": 10,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 11,
+      "position": 11,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 12,
+      "position": 12,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 13,
+      "position": 13,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 14,
+      "position": 14,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    },
+    {
+      "player_id": 15,
+      "position": 15,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "selling_price_tenths": 65,
+      "purchase_price_tenths": 60
+    }
+  ],
+  "chips": [
+    {
+      "name": "wildcard",
+      "status": "available"
+    }
+  ]
+}

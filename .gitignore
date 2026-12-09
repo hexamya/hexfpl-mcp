@@ -5,3 +5,7 @@ __pycache__/
 .env
 dist/
 build/
+
+# Personal local account context (never commit)
+account-snapshot.json
+*.account-snapshot.json

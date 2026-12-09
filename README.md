@@ -30,6 +30,18 @@ The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-m
 
 - `preview_lineup(squad, starting_ids, captain_id, vice_captain_id, bench_order, gameweek=None, new_squad_budget_m=None)`
 
+- `get_account_status()`
+- `get_my_profile()`
+- `get_my_team()`
+
+## Local account context (no live login)
+
+The account provider is disabled by default. For a local, single-user MCP process, set the environment variable `HEXFPL_ACCOUNT_SNAPSHOT` to the absolute path of a JSON file you manually create with your own fantasy information. See [synthetic example](examples/account-snapshot.example.json). Keep the real file outside the repository, restrict OS file permissions, and configure this environment variable only for trusted local clients. Do not put passwords, cookies, access tokens or refresh tokens in the file. The tools expose this fantasy information to the MCP client/model when called; do not use it in a shared server or with an untrusted client.
+
+Money inputs are integer tenths of GBP millions (65 means £6.5m); unknown optional values may be omitted or null. Set the correct season, actual capture time in UTC, and gameweek. IDs in the example are fictional placeholders. Supply all 15 picks in position order with captain/vice flags; chip status is manually reported, not inferred. The local file is re-read on each call. The response explicitly marks data as user-supplied, unauthenticated and not live. No arbitrary file path is accepted by a tool. No account updates are made. A provider interface permits later integration if the provider authorizes third-party access.
+
+Official [FPL terms](https://fantasy.premierleague.com/help/terms) restrict automated access. The live authentication adapter and write tools remain unimplemented pending provider permission and an approved authorization mechanism. Never extract browser tokens or submit login credentials to the MCP. See [account design](docs/account-integration.md).
+
 ## Lineup preview
 
 Validate a caller-supplied 15-player squad, starting XI, captain/vice and bench. Bench order must be the reserve goalkeeper followed by the three outfield substitutes in priority order. Checks squad quotas (2 GKP, 5 DEF, 5 MID, 3 FWD), all eight legal formations, uniqueness, membership and captaincy. Optional gameweek reports deadline status separately from structural validity. Player availability warnings do not automatically invalidate a lineup.

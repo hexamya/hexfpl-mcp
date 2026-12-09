@@ -19,6 +19,7 @@ def test_tool_discovery():
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
                     "get_manager_history", "preview_lineup",
+                    "get_account_status", "get_my_profile", "get_my_team",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))
@@ -142,3 +143,16 @@ def test_preview_lineup_uses_only_bootstrap(monkeypatch):
                                   [12, 13, 14, 15])
     assert result["valid"] is False and result["submitted"] is False
     assert any(e["code"] == "unknown_players" for e in result["errors"])
+
+
+def test_account_tools_disabled_by_default(monkeypatch):
+    from hexfpl_mcp import server
+    from hexfpl_mcp.account import AccountUnavailable, CONFIG
+    import pytest
+    monkeypatch.delenv(CONFIG, raising=False)
+    assert not server.get_account_status()["authenticated"]
+    assert not server.get_account_status()["available"]
+    with pytest.raises(AccountUnavailable):
+        server.get_my_team()
+    with pytest.raises(AccountUnavailable):
+        server.get_my_profile()
