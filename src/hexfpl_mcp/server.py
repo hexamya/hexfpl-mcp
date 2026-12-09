@@ -1,6 +1,8 @@
 from mcp.server.fastmcp import FastMCP
 from .client import FPLClient
 from .analytics import cards, search, differentials
+from .performance import Window, Venue, analyze, validate_window
+from datetime import datetime, timezone
 
 mcp = FastMCP("HexFPL")
 client = FPLClient()
@@ -23,15 +25,60 @@ def get_gameweek() -> dict:
     return {"current": select("is_current"), "next": select("is_next")}
 
 
+def _performance_context():
+    bootstrap = client.bootstrap()
+    fixtures = client.fixtures()
+    return bootstrap, fixtures
+
+
+def _player_analysis(player, raw_player, history, bootstrap, fixtures, window, n, venue):
+    return {"player": player,
+            "analysis": analyze(history, fixtures, bootstrap["events"], raw_player["team"], window, n, venue)}
+
+
+def _provenance():
+    return {"source": "FPL bootstrap-static, fixtures, element-summary",
+            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "cache_max_age_seconds": 120,
+            "scope": "current season; finished fixtures only",
+            "note": "Analyzed time is not the upstream data publication time. No forecast."}
+
+
 @mcp.tool()
-def get_player_stats(player_id: int) -> dict:
-    """Return player summary and current-season gameweek history."""
-    player = next((p for p in cards(client.bootstrap()) if p["id"] == player_id), None)
+def get_player_stats(player_id: int, window: Window = "gameweeks", n: int = 5,
+                     venue: Venue = "all") -> dict:
+    """Return season history plus recent performance. Choose completed gameweeks, documented team matches (including zero minutes), or appearances. Venue is applied after selecting the window."""
+    validate_window(window, n, venue)
+    bootstrap, fixtures = _performance_context()
+    player = next((p for p in cards(bootstrap) if p["id"] == player_id), None)
     if player is None:
         raise ValueError("Unknown current-season player ID")
+    raw = next(p for p in bootstrap["elements"] if p["id"] == player_id)
     history = client.player(player_id).get("history", [])
     fields = ("round", "opponent_team", "was_home", "minutes", "total_points", "goals_scored", "assists", "expected_goals", "expected_assists")
-    return {"player": player, "history": [{k: h.get(k) for k in fields} for h in history]}
+    result = _player_analysis(player, raw, history, bootstrap, fixtures, window, n, venue)
+    result["history"] = [{k: h.get(k) for k in fields} for h in history]
+    result["provenance"] = _provenance()
+    return result
+
+
+@mcp.tool()
+def compare_players(player_ids: list[int], window: Window = "gameweeks", n: int = 5,
+                    venue: Venue = "all") -> dict:
+    """Compare 2–5 distinct current-season players using identical window rules and explicit data coverage. Returns raw evidence, not a recommendation or forecast."""
+    validate_window(window, n, venue)
+    if not 2 <= len(player_ids) <= 5 or len(set(player_ids)) != len(player_ids) or any(i < 1 for i in player_ids):
+        raise ValueError("Supply 2–5 distinct positive player IDs")
+    bootstrap, fixtures = _performance_context()
+    card_by_id = {p["id"]: p for p in cards(bootstrap)}
+    raw_by_id = {p["id"]: p for p in bootstrap["elements"]}
+    if any(i not in card_by_id for i in player_ids):
+        raise ValueError("Unknown current-season player ID")
+    results = [_player_analysis(card_by_id[i], raw_by_id[i],
+                                client.player(i).get("history", []),
+                                bootstrap, fixtures, window, n, venue) for i in player_ids]
+    return {"players": results, "provenance": _provenance(),
+            "comparison_note": "Gameweek windows share calendar rounds; match and appearance windows may cover different dates. Compare sample sizes and coverage."}
 
 
 @mcp.tool()
