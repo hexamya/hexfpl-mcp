@@ -156,3 +156,37 @@ def test_account_tools_disabled_by_default(monkeypatch):
         server.get_my_team()
     with pytest.raises(AccountUnavailable):
         server.get_my_profile()
+
+
+def test_account_tool_roundtrip_over_stdio(tmp_path):
+    import json
+    import os
+    from datetime import datetime, timezone
+
+    path = tmp_path / "account.json"
+    path.write_text(json.dumps({
+        "schema_version": 1, "entry_id": 42, "season": "2026/27",
+        "as_of_utc": datetime.now(timezone.utc).isoformat(), "gameweek": 15,
+        "bank_tenths": 12, "free_transfers": 2,
+        "picks": [{"player_id": i, "position": i, "is_captain": i == 1,
+                   "is_vice_captain": i == 2} for i in range(1, 16)]
+    }), encoding="utf-8")
+
+    async def check():
+        env = {**os.environ, "HEXFPL_ACCOUNT_SNAPSHOT": str(path)}
+        params = StdioServerParameters(command=sys.executable,
+                                       args=["-m", "hexfpl_mcp.server"], env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                response = await session.call_tool("get_my_team", {})
+                assert not response.isError
+                payload = getattr(response, "structuredContent", None)
+                if payload is None:
+                    payload = json.loads(response.content[0].text)
+                assert payload["bank_m"] == 1.2 and payload["entry_id"] == 42
+                assert payload["authenticated"] is False and len(payload["picks"]) == 15
+                failure = await session.call_tool("compare_players", {"player_ids": [1, 1]})
+                assert failure.isError
+
+    asyncio.run(asyncio.wait_for(check(), timeout=30))

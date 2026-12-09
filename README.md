@@ -1,5 +1,7 @@
 # HexFPL MCP
 
+**Release candidate: 0.2.0rc1.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
 ## Install and run locally
@@ -89,7 +91,7 @@ Example MCP arguments for `get_fixture_outlook`: `{"n": 4, "clubs": ["ARS", "LIV
 
 ## Development
 
-Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, optimization and predictive modeling are planned, not implemented. Check current FPL usage terms before public deployment.
+Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, optimization and predictive modeling are planned, not implemented. Verify provider permission before any automated live access or public deployment.
 
 ## License
 
