@@ -428,3 +428,38 @@ class LocalTeam(LocalProfile):
     picks: list[LocalPick]
     chips: list[LocalChip] | None
     submitted: Literal[False]
+
+
+class CaptainObserved(TypedDict):
+    points_per_fixture: float | None
+    median_points: float | None
+    points_stddev: float | None
+    haul_rate_pct: float | None
+    low_return_rate_pct: float | None
+    points_per_90: float | None
+    xgi_per_90: float | None
+
+
+class CaptainCandidate(TypedDict):
+    player: PlayerCard
+    recent: PerformanceAnalysis
+    observed: CaptainObserved
+    next_fixtures: list[TeamFixture]
+    fixture_count: int
+    average_fdr: float | None
+    unassigned_fixture_count: int
+    rank_eligible: bool
+    exclusions: list[str]
+    rank: int | None
+
+
+class CaptainResult(TypedDict):
+    gameweek: int
+    deadline_utc: str | None
+    requested_n: int
+    min_minutes: int
+    rank_by: Literal["points_per_fixture", "points_per_90", "xgi_per_90", "haul_rate_pct"]
+    candidates: list[CaptainCandidate]
+    method: Literal["descriptive_historical_ranking"]
+    warnings: list[str]
+    provenance: Provenance

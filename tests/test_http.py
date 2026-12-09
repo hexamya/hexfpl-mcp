@@ -61,7 +61,7 @@ def test_http_roundtrip_and_local_account_isolation(tmp_path):
                     async with ClientSession(read, write) as session:
                         await session.initialize()
                         tools = (await session.list_tools()).tools
-                        assert len(tools) == 12
+                        assert len(tools) == 13
                         assert {"get_account_status", "get_my_profile", "get_my_team"}.isdisjoint(
                             {tool.name for tool in tools})
                         assert all(tool.outputSchema and tool.annotations.readOnlyHint for tool in tools)

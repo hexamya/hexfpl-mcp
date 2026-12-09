@@ -4,7 +4,8 @@ from .native import register_native
 from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonResult,
                       FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
-                      LocalProfile, LocalTeam)
+                      LocalProfile, LocalTeam, CaptainResult)
+from .captain import CaptainMetric, validate_candidates, next_event, assess
 from .client import FPLClient
 from .analytics import cards, search, differentials, Position, SortMetric, SortOrder
 from .performance import Window, Venue, analyze, validate_window
@@ -211,10 +212,30 @@ def get_my_team() -> LocalTeam:
     return load_account(configured_provider())
 
 
+@mcp.tool(annotations=PUBLIC_READ)
+def analyze_captains(player_ids: list[int], n: int = 5, min_minutes: int = 270,
+                     rank_by: CaptainMetric = "points_per_fixture") -> CaptainResult:
+    """Compare 2–8 captain candidates for the published next gameweek. Rank by a single historical metric across 1–10 completed prior gameweeks; default uses points per documented fixture. Show minutes, variance, haul and low-return frequencies, availability, fixtures and FDR separately. Exclude candidates with missing evidence, insufficient minutes, no assigned fixtures or unavailable status from ranking. Not expected points or automatic captain selection."""
+    validate_candidates(player_ids, n, min_minutes, rank_by)
+    bootstrap = client.bootstrap()
+    next_event(bootstrap)
+    known = {p["id"] for p in bootstrap["elements"]}
+    if any(i not in known for i in player_ids):
+        raise ValueError("Unknown current-season player ID")
+    fixtures = client.fixtures()
+    histories = {i: client.player(i).get("history") for i in player_ids}
+    result = assess(bootstrap, fixtures, histories, player_ids, n, min_minutes, rank_by)
+    result["provenance"] = {"source": "FPL bootstrap-static, fixtures, element-summary",
+                            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds": 120,
+                            "note": "Observed historical evidence and published next gameweek, not a forecast."}
+    return result
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
-    get_manager_team, get_manager_history, preview_lineup,
+    get_manager_team, get_manager_history, preview_lineup, analyze_captains,
 )
 
 

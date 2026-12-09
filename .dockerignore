@@ -16,3 +16,4 @@
 !src/hexfpl_mcp/schemas.py
 !src/hexfpl_mcp/server.py
 !src/hexfpl_mcp/squad.py
+!src/hexfpl_mcp/captain.py

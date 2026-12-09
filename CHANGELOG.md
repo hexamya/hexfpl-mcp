@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev0 — development
+
+- Captain research tool: bounded candidate comparison, explicit historical ranking, fixture-level haul/low-return frequency and volatility, upcoming schedule and availability evidence.
+- Typed MCP output, synthetic tests, updated container allowlist and tool counts. No forecast or account mutation.
+
 ## 0.3.0.dev4 — development
 
 - Client setup guide and example configurations for Claude Desktop, Claude Code, Codex, Cursor and VS Code; ChatGPT connection requirements and manual evaluation cases.

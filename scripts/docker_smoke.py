@@ -29,7 +29,7 @@ async def stdio_smoke(image):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert len(tools) == 15
+            assert len(tools) == 16
             assert all(t.outputSchema and t.annotations.readOnlyHint for t in tools)
             result = await session.call_tool("get_account_status", {})
             assert not result.isError, result.content
@@ -44,7 +44,7 @@ async def http_smoke(url):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert len(tools) == 12
+            assert len(tools) == 13
             assert {"get_my_team", "get_my_profile", "get_account_status"}.isdisjoint(
                 {t.name for t in tools})
             assert len((await session.list_prompts()).prompts) == 3
@@ -58,7 +58,7 @@ def main():
     assert run("image", "inspect", "--format", "{{.Config.User}}", image) == "10001:10001"
     uid = run("run", "--rm", "--network", "none", *RESTRICTIONS,
               "--entrypoint", "python", image, "-c",
-              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.3.0.dev4'; print(os.getuid())")
+              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.4.0.dev0'; print(os.getuid())")
     assert uid == "10001"
     asyncio.run(asyncio.wait_for(stdio_smoke(image), timeout=40))
     with socket.socket() as sock:

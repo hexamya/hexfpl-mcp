@@ -90,6 +90,7 @@ def test_public_tool_contracts_over_stdio():
                     ("search_players", {"position": "MID"}, "result"),
                     ("find_differentials", {}, "result"),
                     ("get_gameweek", {}, "next"),
+                    ("analyze_captains", {"player_ids": [1, 2], "n": 1, "min_minutes": 0}, "candidates"),
                     ("get_player_stats", {"player_id": 1}, "analysis"),
                     ("compare_players", {"player_ids": [1, 2]}, "players"),
                     ("get_fixtures", {"gameweek": 1}, "result"),
