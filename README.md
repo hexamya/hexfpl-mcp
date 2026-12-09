@@ -24,6 +24,18 @@ The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-m
 - `get_live_points(gameweek, player_ids)`
 - `find_differentials(max_ownership, max_price, min_minutes, limit)` — shared discovery filters; defaults to FPL form, not a forecast.
 
+- `get_manager_profile(entry_id)`
+- `get_manager_team(entry_id, gameweek)`
+- `get_manager_history(entry_id, include_transfers=False, transfer_limit=50)`
+
+## Manager intelligence
+
+Use a numeric FPL entry ID, not account credentials. Public profile includes reported rank, points and last-deadline finances; personal account identifiers are omitted. Public picks expose reported starting order, captain/vice flags, scoring multipliers, chip, auto substitutions and current player catalog enrichment. Current catalog prices and clubs must not be interpreted as historical purchase/sale prices or clubs. Historical financial values are converted from tenths of GBP millions; nulls remain unknown.
+
+History includes current gameweek reports, past-season summaries, chips played and reported transfer counts/costs. Request the optional transfer log for the latest 1–200 published transactions and historical transaction prices. Empty logs and unavailable data are distinct. Public picks may be unavailable until the deadline and can change as scores are processed. None of these tools access the editable squad, current bank, free transfers, or remaining chips.
+
+Endpoints follow the unofficial [FPL API reference](https://github.com/jakesmith1997-sfc/fpl-api); tested with synthetic responses, not live accounts. Check provider terms and permissions before automated use. No access-control bypass or authenticated mutation is implemented.
+
 ## Player discovery (v0.2 development)
 
 Search by accent-insensitive name or leave the query empty to discover players. Combine position (GKP/DEF/MID/FWD), clubs (exact short/full names or ID strings), price and ownership ranges, minimum minutes and available-only status. All bounds are inclusive.
@@ -55,7 +67,7 @@ Example MCP arguments for `get_fixture_outlook`: `{"n": 4, "clubs": ["ARS", "LIV
 
 ## Development
 
-Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, manager/team analysis, optimization and predictive modeling are planned, not implemented. Check current FPL usage terms before public deployment.
+Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, lineup validation, optimization and predictive modeling are planned, not implemented. Check current FPL usage terms before public deployment.
 
 ## License
 

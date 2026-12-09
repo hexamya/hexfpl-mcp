@@ -4,6 +4,8 @@ from .analytics import cards, search, differentials, Position, SortMetric, SortO
 from .performance import Window, Venue, analyze, validate_window
 from .fixtures import FixtureSort, fixture_list, analyze_fixtures, validate_range
 from datetime import datetime, timezone
+from .manager import (normalize_profile, normalize_team, normalize_history,
+                      validate_entry, validate_gameweek)
 
 mcp = FastMCP("HexFPL")
 client = FPLClient()
@@ -131,6 +133,36 @@ def find_differentials(max_ownership: float = 10.0, max_price: float = 15.0,
     """Discover available low-owned players using the shared season snapshot engine. Default ranks by published FPL form; alternative metrics include xgi_per_90 and net_transfers_event. Thresholds inclusive, unknown values excluded when filtering/ranking. Not a points forecast."""
     return differentials(client.bootstrap(), max_ownership, max_price, min_minutes, limit,
                          position=position, clubs=clubs, sort_by=sort_by, order=order)
+
+
+@mcp.tool()
+def get_manager_profile(entry_id: int) -> dict:
+    """Read a public FPL entry profile by positive numeric entry ID: team name, points, ranks and last-deadline financial values. Does not access private account state or return account holder identifiers."""
+    validate_entry(entry_id)
+    return normalize_profile(entry_id, client.entry(entry_id))
+
+
+@mcp.tool()
+def get_manager_team(entry_id: int, gameweek: int) -> dict:
+    """Read a public locked squad for a specified GW1–38. Returns pick order, captain and vice flags, multipliers, auto substitutions, active chip and reported gameweek points. Current catalog prices are not historical sale prices. May be unavailable before the deadline. Not the editable squad."""
+    validate_entry(entry_id)
+    validate_gameweek(gameweek)
+    payload = client.entry_picks(entry_id, gameweek)
+    return normalize_team(entry_id, gameweek, payload, client.bootstrap())
+
+
+@mcp.tool()
+def get_manager_history(entry_id: int, include_transfers: bool = False,
+                        transfer_limit: int = 50) -> dict:
+    """Read public gameweek history, season summaries, chips played, reported transfers and points costs. Optionally fetch public transfer log (latest 1–200 records) with transaction-time prices. Not current free transfers, chip inventory or live account state."""
+    validate_entry(entry_id)
+    if not 1 <= transfer_limit <= 200:
+        raise ValueError("transfer_limit must be between 1 and 200")
+    payload = client.entry_history(entry_id)
+    transfers = client.entry_transfers(entry_id) if include_transfers else None
+    if include_transfers and not isinstance(transfers, list):
+        raise ValueError("Unexpected transfer history response")
+    return normalize_history(entry_id, payload, transfers, transfer_limit)
 
 
 def main():

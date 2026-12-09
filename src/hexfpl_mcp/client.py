@@ -4,6 +4,8 @@ from threading import RLock
 
 import httpx
 
+from .manager import validate_entry, validate_gameweek
+
 
 class FPLClient:
     """Bounded, read-only client for the undocumented public FPL API."""
@@ -47,6 +49,38 @@ class FPLClient:
         if not 1 <= gameweek <= 38:
             raise ValueError("gameweek must be between 1 and 38")
         return self._get(f"event/{gameweek}/live/", 30)
+
+    def _entry_get(self, path):
+        try:
+            return self._get(path, 120)
+        except httpx.HTTPStatusError as exc:
+            code = exc.response.status_code
+            if code in (401, 403):
+                raise ValueError("Public entry data is not accessible; no authentication attempted.") from None
+            if code == 404:
+                raise ValueError("Entry or gameweek snapshot not found or not yet public.") from None
+            if code == 429:
+                raise RuntimeError("FPL rate limit reached; try again later.") from None
+            raise RuntimeError(f"FPL entry request failed (HTTP {code}).") from None
+        except httpx.RequestError:
+            raise RuntimeError("FPL entry request failed due to a network error.") from None
+
+    def entry(self, entry_id: int):
+        validate_entry(entry_id)
+        return self._entry_get(f"entry/{entry_id}/")
+
+    def entry_picks(self, entry_id: int, gameweek: int):
+        validate_entry(entry_id)
+        validate_gameweek(gameweek)
+        return self._entry_get(f"entry/{entry_id}/event/{gameweek}/picks/")
+
+    def entry_history(self, entry_id: int):
+        validate_entry(entry_id)
+        return self._entry_get(f"entry/{entry_id}/history/")
+
+    def entry_transfers(self, entry_id: int):
+        validate_entry(entry_id)
+        return self._entry_get(f"entry/{entry_id}/transfers/")
 
     def close(self):
         self._http.close()

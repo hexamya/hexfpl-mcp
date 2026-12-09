@@ -17,7 +17,8 @@ def test_tool_discovery():
                 assert {tool.name for tool in response.tools} == {
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
-                    "get_fixture_outlook",
+                    "get_fixture_outlook", "get_manager_profile", "get_manager_team",
+                    "get_manager_history",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))
@@ -97,3 +98,35 @@ def test_fixture_tools_share_snapshot(monkeypatch):
     assert result["provenance"]["source"] == "FPL bootstrap-static, fixtures"
     assert fake.calls == ["bootstrap", "fixtures"]
     assert server.get_fixtures(10)[0]["away_fdr"] == 4
+
+
+def test_manager_tools_public_only(monkeypatch):
+    from hexfpl_mcp import server
+    import pytest
+
+    class FakeClient:
+        calls = []
+        def entry(self, i):
+            self.calls.append(("entry", i))
+            return {"id": i, "summary_overall_points": 123}
+        def entry_picks(self, i, gw):
+            self.calls.append(("picks", i, gw))
+            return {"picks": [], "entry_history": {"event": gw}}
+        def bootstrap(self):
+            return {"teams": [], "element_types": [], "elements": [], "events": []}
+        def entry_history(self, i):
+            self.calls.append(("history", i))
+            return {"current": [], "past": [], "chips": []}
+        def entry_transfers(self, i):
+            self.calls.append(("transfers", i))
+            return []
+
+    fake = FakeClient()
+    monkeypatch.setattr(server, "client", fake)
+    assert server.get_manager_profile(42)["overall_points"] == 123
+    assert server.get_manager_team(42, 3)["snapshot_type"] == "public_locked_gameweek"
+    assert server.get_manager_history(42)["transfer_log"] is None
+    assert ("transfers", 42) not in fake.calls
+    assert server.get_manager_history(42, True)["transfer_log"]["reported_count"] == 0
+    with pytest.raises(ValueError):
+        server.get_manager_history(42, True, 201)
