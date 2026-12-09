@@ -20,3 +20,4 @@
 !src/hexfpl_mcp/transfers.py
 !src/hexfpl_mcp/optimization.py
 !src/hexfpl_mcp/squad_optimizer.py
+!src/hexfpl_mcp/forecast.py

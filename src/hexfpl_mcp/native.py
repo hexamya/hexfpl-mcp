@@ -45,11 +45,12 @@ def register_native(mcp):
             "transfer_scenarios": ["evaluate_transfer_scenarios", "compare_players", "get_fixture_outlook"],
             "lineup_optimization": ["optimize_starting_xi", "preview_lineup"],
             "new_squad_optimization": ["optimize_squad", "preview_lineup"],
+            "experimental_forecast": ["estimate_points", "optimize_starting_xi", "optimize_squad"],
             "local_team_review_stdio_only": ["get_account_status", "get_my_team", "preview_lineup"],
             "limits": ["Discovery is season-wide, not last-N ranking.",
                        "Public picks are deadline snapshots, not editable teams.",
                        "Local account data is stdio-only, manually supplied, unauthenticated and may be stale.",
-                       "No live login, writes, validated forecasts or guaranteed future scores."],
+                       "No live login, writes, validated forecasts or guaranteed future scores. estimate_points is an experimental offline baseline."],
             "provider_terms": "https://fantasy.premierleague.com/help/terms"})
 
     @mcp.prompt()

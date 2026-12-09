@@ -6,7 +6,8 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
                       LocalProfile, LocalTeam, CaptainResult, TransferScenarioInput,
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
-                      SquadOptimizationResult)
+                      SquadOptimizationResult, ForecastSnapshot, ForecastResult)
+from .forecast import predict
 from .squad_optimizer import optimize_squad as solve_squad, require_solver, validate_inputs as validate_squad_inputs
 from .optimization import optimize, validate_inputs as validate_optimization_inputs
 from .transfers import evaluate as evaluate_transfers, validate_inputs as validate_transfer_inputs
@@ -282,6 +283,13 @@ def optimize_squad(players: list[ScoredPlayerInput], budget_m: float = 100.0,
     return result
 
 
+@mcp.tool(annotations=LOCAL_READ)
+def estimate_points(snapshot: ForecastSnapshot, window: int = 5,
+                    min_history: int = 3) -> ForecastResult:
+    """Offline experimental next-gameweek point estimates for 1–200 players from a caller-supplied pre-deadline snapshot. Linear recency-weighted mean of recent completed fixture points times scheduled fixture count; also return unweighted baseline. Validate declared temporal cutoffs, duplicates and coverage. No live requests, calibrated probabilities or accuracy claim. Missing estimates remain null and are excluded from score_candidates."""
+    return predict(snapshot, window, min_history)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
@@ -314,6 +322,7 @@ def create_http_server(port: int = 8000) -> FastMCP:
     register_native(http_mcp)
     for tool in PUBLIC_TOOLS:
         http_mcp.add_tool(tool, annotations=PUBLIC_READ)
+    http_mcp.add_tool(estimate_points, annotations=LOCAL_READ)
     return http_mcp
 
 

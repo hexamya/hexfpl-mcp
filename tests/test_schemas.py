@@ -90,6 +90,7 @@ def test_public_tool_contracts_over_stdio():
                     ("search_players", {"position": "MID"}, "result"),
                     ("find_differentials", {}, "result"),
                     ("get_gameweek", {}, "next"),
+                    ("estimate_points", {"snapshot": {"season":"2024/25","target_gameweek":4,"as_of_utc":"2024-09-10T12:00:00Z","deadline_utc":"2024-09-14T10:00:00Z","players":[{"player_id":1,"history_complete":True,"target_fixture_ids":[10,11],"history":[{"fixture_id":1,"gameweek":1,"kickoff_utc":"2024-08-17T15:00:00Z","available_at_utc":"2024-08-18T12:00:00Z","points":2,"minutes":90},{"fixture_id":2,"gameweek":2,"kickoff_utc":"2024-08-24T15:00:00Z","available_at_utc":"2024-08-25T12:00:00Z","points":0,"minutes":0},{"fixture_id":3,"gameweek":3,"kickoff_utc":"2024-08-31T15:00:00Z","available_at_utc":"2024-09-01T12:00:00Z","points":10,"minutes":90}]}]}}, "predictions"),
                     ("analyze_captains", {"player_ids": [1, 2], "n": 1, "min_minutes": 0}, "candidates"),
                     ("evaluate_transfer_scenarios", {"squad": list(range(1,16)), "scenarios": [{"moves": [{"out_id": 1, "in_id": 999, "selling_price_m": None}]}]}, "scenarios"),
                     ("optimize_starting_xi", {"players": [{"player_id": i, "score": float(i)} for i in range(1,16)]}, "best"),

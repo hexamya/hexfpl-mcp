@@ -21,13 +21,13 @@ def test_tool_discovery():
                 assert "bank_m" in schemas["get_my_team"]["properties"]
                 assert "result" in schemas["search_players"]["properties"]
                 assert all(tool.annotations and tool.annotations.readOnlyHint is True and tool.annotations.destructiveHint is False for tool in response.tools)
-                assert {t.name for t in response.tools if t.annotations.openWorldHint is False} == {"get_account_status", "get_my_profile", "get_my_team"}
+                assert {t.name for t in response.tools if t.annotations.openWorldHint is False} == {"get_account_status", "get_my_profile", "get_my_team", "estimate_points"}
                 assert {tool.name for tool in response.tools} == {
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
                     "get_manager_history", "preview_lineup",
-                    "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad",
+                    "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad", "estimate_points",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))

@@ -61,10 +61,15 @@ def test_http_roundtrip_and_local_account_isolation(tmp_path):
                     async with ClientSession(read, write) as session:
                         await session.initialize()
                         tools = (await session.list_tools()).tools
-                        assert len(tools) == 16
+                        assert len(tools) == 17
                         assert {"get_account_status", "get_my_profile", "get_my_team"}.isdisjoint(
                             {tool.name for tool in tools})
                         assert all(tool.outputSchema and tool.annotations.readOnlyHint for tool in tools)
+                        forecast_tool = next(t for t in tools if t.name == "estimate_points")
+                        assert forecast_tool.annotations.openWorldHint is False
+                        prediction = await session.call_tool("estimate_points", {"snapshot": {"season":"2024/25","target_gameweek":4,"as_of_utc":"2024-09-10T12:00:00Z","deadline_utc":"2024-09-14T10:00:00Z","players":[{"player_id":1,"history_complete":True,"target_fixture_ids":[10,11],"history":[{"fixture_id":1,"gameweek":1,"kickoff_utc":"2024-08-17T15:00:00Z","available_at_utc":"2024-08-18T12:00:00Z","points":2,"minutes":90},{"fixture_id":2,"gameweek":2,"kickoff_utc":"2024-08-24T15:00:00Z","available_at_utc":"2024-08-25T12:00:00Z","points":0,"minutes":0},{"fixture_id":3,"gameweek":3,"kickoff_utc":"2024-08-31T15:00:00Z","available_at_utc":"2024-09-01T12:00:00Z","points":10,"minutes":90}]}]}})
+                        assert not prediction.isError, prediction.content
+                        assert prediction.structuredContent["score_candidates"][0]["score"] == 10.6667
                         assert len((await session.list_resources()).resources) == 3
                         assert len((await session.list_prompts()).prompts) == 3
                         response = await session.read_resource(AnyUrl("hexfpl://reference/metrics"))

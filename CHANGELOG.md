@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0.dev4 — development
+
+- Experimental offline point estimators: linear recency weighted mean and simple mean baseline, explicit snapshot timestamps and schedule/coverage checks.
+- Optimizer-compatible scores, typed contracts, synthetic example and protocol tests. No live forecast validation or historical accuracy claims.
+
 ## 0.4.0.dev3 — development
 
 - Optional SciPy/HiGHS MILP new-squad optimizer with budget, quotas, club constraints, locks and captain objective.

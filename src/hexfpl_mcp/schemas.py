@@ -589,3 +589,58 @@ class SquadOptimizationResult(TypedDict):
     submitted: Literal[False]
     warnings: list[str]
     provenance: Provenance
+
+
+class ForecastHistoryRow(TypedDict):
+    fixture_id: int
+    gameweek: int
+    kickoff_utc: str
+    available_at_utc: str
+    points: int | None
+    minutes: int | None
+
+
+class ForecastPlayerInput(TypedDict):
+    player_id: int
+    history_complete: bool
+    target_fixture_ids: list[int] | None
+    history: list[ForecastHistoryRow]
+
+
+class ForecastSnapshot(TypedDict):
+    season: str
+    target_gameweek: int
+    as_of_utc: str
+    deadline_utc: str
+    players: list[ForecastPlayerInput]
+
+
+class ForecastPlayer(TypedDict):
+    player_id: int
+    status: Literal["estimated", "scheduled_blank", "unavailable"]
+    reasons: list[str]
+    target_fixture_count: int | None
+    history_complete: bool
+    sample_size: int
+    training_fixture_ids: list[int]
+    known_minutes: int | None
+    mean_points_per_fixture: float | None
+    weighted_points_per_fixture: float | None
+    estimated_points: float | None
+    baseline_points: float | None
+
+
+class ForecastResult(TypedDict):
+    model: Literal["linear_recency_v1"]
+    baseline: Literal["unweighted_mean_v1"]
+    season: str
+    target_gameweek: int
+    as_of_utc: str
+    deadline_utc: str
+    window: int
+    min_history: int
+    data_source: Literal["caller_supplied_unverified_snapshot"]
+    historically_validated: Literal[False]
+    predictions: list[ForecastPlayer]
+    score_candidates: list[ScoredPlayerInput]
+    warnings: list[str]
