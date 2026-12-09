@@ -1,6 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 from .client import FPLClient
-from .analytics import cards, search, differentials
+from .analytics import cards, search, differentials, Position, SortMetric, SortOrder
 from .performance import Window, Venue, analyze, validate_window
 from datetime import datetime, timezone
 
@@ -9,10 +9,17 @@ client = FPLClient()
 
 
 @mcp.tool()
-def search_players(query: str, limit: int = 10) -> list[dict]:
-    """Search current-season players by first, last or display name."""
-    return search(client.bootstrap(), query, limit)
-
+def search_players(query: str = "", limit: int = 10, position: Position | None = None,
+                   clubs: list[str] | None = None, min_price: float | None = None,
+                   max_price: float | None = None, min_ownership: float | None = None,
+                   max_ownership: float | None = None, min_minutes: int | None = None,
+                   available_only: bool = False, sort_by: SortMetric | None = None,
+                   order: SortOrder = "desc") -> list[dict]:
+    """Discover players from a single current-season FPL snapshot. Query is optional; clubs accept exact short/full names or ID strings. Prices in GBP millions; ownership in percent. Filter bounds inclusive. With no query/sort, rank by season points. For per-90 metrics set a sensible minimum minutes (e.g. 450). Unknown rank values excluded. Form and event transfers are FPL snapshot fields, not last-N analysis or predictions."""
+    return search(client.bootstrap(), query, limit, position=position, clubs=clubs,
+                  min_price=min_price, max_price=max_price, min_ownership=min_ownership,
+                  max_ownership=max_ownership, min_minutes=min_minutes,
+                  available_only=available_only, sort_by=sort_by, order=order)
 
 @mcp.tool()
 def get_gameweek() -> dict:
@@ -105,9 +112,13 @@ def get_live_points(gameweek: int, player_ids: list[int]) -> list[dict]:
 
 
 @mcp.tool()
-def find_differentials(max_ownership: float = 10.0, max_price: float = 15.0, min_minutes: int = 270, limit: int = 10) -> list[dict]:
-    """Filter available low-ownership players and sort by FPL form, not predicted points."""
-    return differentials(client.bootstrap(), max_ownership, max_price, min_minutes, limit)
+def find_differentials(max_ownership: float = 10.0, max_price: float = 15.0,
+                       min_minutes: int = 270, limit: int = 10,
+                       position: Position | None = None, clubs: list[str] | None = None,
+                       sort_by: SortMetric = "form", order: SortOrder = "desc") -> list[dict]:
+    """Discover available low-owned players using the shared season snapshot engine. Default ranks by published FPL form; alternative metrics include xgi_per_90 and net_transfers_event. Thresholds inclusive, unknown values excluded when filtering/ranking. Not a points forecast."""
+    return differentials(client.bootstrap(), max_ownership, max_price, min_minutes, limit,
+                         position=position, clubs=clubs, sort_by=sort_by, order=order)
 
 
 def main():

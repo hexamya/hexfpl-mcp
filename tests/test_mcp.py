@@ -51,3 +51,24 @@ def test_compare_tool_with_synthetic_data(monkeypatch):
         server.compare_players([1, 1])
     with pytest.raises(ValueError):
         server.compare_players([1, 3])
+
+
+def test_discovery_tools_use_one_snapshot_per_call(monkeypatch):
+    from hexfpl_mcp import server
+
+    class FakeClient:
+        calls = 0
+        def bootstrap(self):
+            self.calls += 1
+            return {"teams": [{"id": 1, "short_name": "TST"}],
+                    "element_types": [{"id": 3, "singular_name_short": "MID"}],
+                    "elements": [{"id": 1, "web_name": "Player", "team": 1,
+                                  "element_type": 3, "now_cost": 60, "minutes": 450,
+                                  "expected_goals": "2", "expected_assists": "1",
+                                  "selected_by_percent": "4", "status": "a"}]}
+    fake = FakeClient()
+    monkeypatch.setattr(server, "client", fake)
+    assert server.search_players(position="MID", sort_by="xgi_per_90")[0]["id"] == 1
+    assert fake.calls == 1
+    assert server.find_differentials(sort_by="xgi_per_90")[0]["id"] == 1
+    assert fake.calls == 2

@@ -15,13 +15,23 @@ The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-m
 
 ## Tools
 
-- `search_players(query, limit)`
+- `search_players(query='', limit=10, ...filters, sort_by, order)`
 - `get_gameweek()`
 - `get_player_stats(player_id, window, n, venue)`
 - `compare_players(player_ids, window, n, venue)`
 - `get_fixtures(gameweek)`
 - `get_live_points(gameweek, player_ids)`
-- `find_differentials(max_ownership, max_price, min_minutes, limit)` — heuristic based on FPL form, not a forecast.
+- `find_differentials(max_ownership, max_price, min_minutes, limit)` — shared discovery filters; defaults to FPL form, not a forecast.
+
+## Player discovery (v0.2 development)
+
+Search by accent-insensitive name or leave the query empty to discover players. Combine position (GKP/DEF/MID/FWD), clubs (exact short/full names or ID strings), price and ownership ranges, minimum minutes and available-only status. All bounds are inclusive.
+
+Example: `search_players(position="MID", max_price=7, max_ownership=10, min_minutes=450, available_only=true, sort_by="xgi_per_90", limit=10)` (MCP JSON argument semantics; use lowercase true in JSON).
+
+Supported rankings: name, points, form, price_m, ownership_pct, minutes, starts, goals, assists, xg, xa, xgi, xgc, clean_sheets, defensive_contributions, bonus, bps, ict, points_per_90, xg_per_90, xa_per_90, xgi_per_90, points_per_million, transfers_in_event, transfers_out_event, net_transfers_event. Ascending/descending order; ties use player ID. Unknown sort values are excluded. Rate rankings require positive minutes; choose a sensible minimum sample, e.g. 450 minutes. Points per million uses current list price, not purchase/sale price.
+
+Discovery uses one cached bootstrap snapshot (season totals, published FPL form and event transfer counts), not a last-N history scan. Use compare_players for detailed recent-window analysis of shortlisted players. No league-wide recent-window ranking is claimed. No predictions or arbitrary composite scores.
 
 ## Recent player analysis (v0.2 development)
 
