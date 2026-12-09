@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.3.0.dev3.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.3.0.dev4.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -14,6 +14,10 @@ hexfpl-mcp
 ```
 
 The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-mcp` using its absolute executable path. For local inspection: `npx @modelcontextprotocol/inspector hexfpl-mcp`.
+
+## Client setup
+
+See [client configuration guide](docs/clients.md) for Claude Desktop, Claude Code, Codex, Cursor and VS Code, with copyable JSON/TOML examples. ChatGPT connectivity is documented separately and remains unconfigured. The official Python MCP client is tested in CI; these third-party clients are not yet empirically verified. Use [client evaluation scenarios](docs/client-evaluation.md) to validate a client before use.
 
 ## Docker (local development)
 

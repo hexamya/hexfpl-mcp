@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "hexfpl": {
+      "type": "stdio",
+      "command": "/ABSOLUTE/PATH/.venv/bin/python",
+      "args": [
+        "-m",
+        "hexfpl_mcp.server"
+      ]
+    }
+  }
+}

@@ -12,8 +12,11 @@ from hexfpl_mcp.analytics import cards
 
 
 def test_required_nullable_and_optional_are_distinct():
-    status = {"mode": "disabled", "available": False, "authenticated": False, "live": False}
+    status = {"mode": "disabled", "available": False, "authenticated": False, "live": False,
+              "as_of_utc": None, "age_seconds": None}
     assert TypeAdapter(AccountStatus).validate_python(status) == status
+    with pytest.raises(ValidationError):
+        TypeAdapter(AccountStatus).validate_python({k: v for k, v in status.items() if k != "as_of_utc"})
     with pytest.raises(ValidationError):
         TypeAdapter(AccountStatus).validate_python({**status, "authenticated": True})
     with pytest.raises(ValidationError):

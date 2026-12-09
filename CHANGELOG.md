@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev4 — development
+
+- Client setup guide and example configurations for Claude Desktop, Claude Code, Codex, Cursor and VS Code; ChatGPT connection requirements and manual evaluation cases.
+- Account-status timestamps now explicitly nullable to avoid SDK v1 optional-key serialization mismatch; added disabled/missing snapshot protocol regression tests.
+- Improved Docker smoke failure diagnostics. Third-party clients and live FPL access remain unverified.
+
 ## 0.3.0.dev3 — development
 
 - Multi-stage Docker image with non-root runtime and allowlisted build context.

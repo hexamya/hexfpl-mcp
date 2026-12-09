@@ -141,11 +141,13 @@ def load_account(provider):
 
 def account_status(provider):
     if provider is None:
-        return {"mode": "disabled", "available": False, "authenticated": False, "live": False}
+        return {"mode": "disabled", "available": False, "authenticated": False, "live": False,
+                "as_of_utc": None, "age_seconds": None}
     try:
         data = load_account(provider)
     except AccountUnavailable:
-        return {"mode": "local_snapshot", "available": False, "authenticated": False, "live": False}
+        return {"mode": "local_snapshot", "available": False, "authenticated": False, "live": False,
+                "as_of_utc": None, "age_seconds": None}
     return {"mode": "local_snapshot", "available": True, "authenticated": False, "live": False,
             "as_of_utc": data["as_of_utc"], "age_seconds": data["age_seconds"]}
 

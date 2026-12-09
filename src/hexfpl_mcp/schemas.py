@@ -392,8 +392,8 @@ class AccountStatus(TypedDict):
     available: bool
     authenticated: Literal[False]
     live: Literal[False]
-    as_of_utc: NotRequired[str]
-    age_seconds: NotRequired[int]
+    as_of_utc: str | None
+    age_seconds: int | None
 
 
 class LocalProfile(TypedDict):

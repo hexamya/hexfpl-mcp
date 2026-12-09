@@ -240,3 +240,23 @@ def test_native_prompt_validation():
             parse_int(value, 1, 10, "horizon")
     with pytest.raises(ValueError):
         validate_label("")
+
+
+def test_account_status_unavailable_over_stdio(tmp_path):
+    import os
+
+    async def check(path):
+        env = {**os.environ, "HEXFPL_ACCOUNT_SNAPSHOT": path}
+        params = StdioServerParameters(command=sys.executable,
+                                       args=["-m", "hexfpl_mcp.server"], env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                result = await session.call_tool("get_account_status", {})
+                assert not result.isError, result.content
+                assert result.structuredContent["available"] is False
+                assert result.structuredContent["as_of_utc"] is None
+                assert result.structuredContent["age_seconds"] is None
+
+    asyncio.run(asyncio.wait_for(check(""), timeout=30))
+    asyncio.run(asyncio.wait_for(check(str(tmp_path / "absent.json")), timeout=30))

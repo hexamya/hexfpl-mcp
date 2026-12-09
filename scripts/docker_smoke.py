@@ -32,8 +32,9 @@ async def stdio_smoke(image):
             assert len(tools) == 15
             assert all(t.outputSchema and t.annotations.readOnlyHint for t in tools)
             result = await session.call_tool("get_account_status", {})
-            assert not result.isError
+            assert not result.isError, result.content
             assert result.structuredContent["available"] is False
+            assert result.structuredContent["as_of_utc"] is None
             ref = await session.read_resource(AnyUrl("hexfpl://reference/metrics"))
             assert "xgi_per_90" in json.loads(ref.contents[0].text)["discovery_sort_metrics"]
 
@@ -57,7 +58,7 @@ def main():
     assert run("image", "inspect", "--format", "{{.Config.User}}", image) == "10001:10001"
     uid = run("run", "--rm", "--network", "none", *RESTRICTIONS,
               "--entrypoint", "python", image, "-c",
-              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.3.0.dev3'; print(os.getuid())")
+              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.3.0.dev4'; print(os.getuid())")
     assert uid == "10001"
     asyncio.run(asyncio.wait_for(stdio_smoke(image), timeout=40))
     with socket.socket() as sock:
