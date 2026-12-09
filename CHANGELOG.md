@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev2 — development
+
+- Opt-in loopback Streamable HTTP transport, stateless JSON response mode; stdio unchanged.
+- Separate HTTP tool registry excludes all local account tools; explicit Host/Origin restrictions and updated SDK minimum.
+- Real HTTP protocol and isolation tests; public hosting remains gated.
+
 ## 0.3.0.dev1 — development
 
 - Explicit typed output contracts for all 15 tools, with nullable versus optional fields and nested analytical results.

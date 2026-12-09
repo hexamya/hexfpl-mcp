@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.3.0.dev1.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.3.0.dev2.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -14,6 +14,18 @@ hexfpl-mcp
 ```
 
 The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-mcp` using its absolute executable path. For local inspection: `npx @modelcontextprotocol/inspector hexfpl-mcp`.
+
+## Streamable HTTP (local development)
+
+The default transport remains stdio. To launch the local HTTP server:
+
+```sh
+hexfpl-mcp --transport streamable-http --port 8000
+```
+
+Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 12 public-data tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
+
+This is a trusted-local development transport, not an authenticated public service. Do not tunnel, reverse-proxy or expose it to the internet. Public remote deployment requires authorization, TLS, authentication, request limits and deployment-specific security review. Live FPL access still requires provider permission. CI exercises a real loopback connection, protocol discovery, reference reads, prompt retrieval and rejection of untrusted Host/Origin and local-account tool calls; it makes no live FPL requests.
 
 ## MCP-native experience
 
@@ -29,7 +41,7 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 15 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is next.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 15 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
 
 ## Structured outputs
 
@@ -60,7 +72,7 @@ CI verifies tool discovery schemas and synthetic public-tool round trips over st
 
 ## Local account context (no live login)
 
-The account provider is disabled by default. For a local, single-user MCP process, set the environment variable `HEXFPL_ACCOUNT_SNAPSHOT` to the absolute path of a JSON file you manually create with your own fantasy information. See [synthetic example](examples/account-snapshot.example.json). Keep the real file outside the repository, restrict OS file permissions, and configure this environment variable only for trusted local clients. Do not put passwords, cookies, access tokens or refresh tokens in the file. The tools expose this fantasy information to the MCP client/model when called; do not use it in a shared server or with an untrusted client.
+The account provider is disabled by default and available only in stdio mode. For a local, single-user MCP process, set the environment variable `HEXFPL_ACCOUNT_SNAPSHOT` to the absolute path of a JSON file you manually create with your own fantasy information. See [synthetic example](examples/account-snapshot.example.json). Keep the real file outside the repository, restrict OS file permissions, and configure this environment variable only for trusted local clients. Do not put passwords, cookies, access tokens or refresh tokens in the file. The tools expose this fantasy information to the MCP client/model when called; do not use it in a shared server or with an untrusted client.
 
 Money inputs are integer tenths of GBP millions (65 means £6.5m); unknown optional values may be omitted or null. Set the correct season, actual capture time in UTC, and gameweek. IDs in the example are fictional placeholders. Supply all 15 picks in position order with captain/vice flags; chip status is manually reported, not inferred. The local file is re-read on each call. The response explicitly marks data as user-supplied, unauthenticated and not live. No arbitrary file path is accepted by a tool. No account updates are made. A provider interface permits later integration if the provider authorizes third-party access.
 
@@ -113,7 +125,7 @@ Example MCP arguments for `get_fixture_outlook`: `{"n": 4, "clubs": ["ARS", "LIV
 
 ## Development
 
-Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, optimization and predictive modeling are planned, not implemented. Verify provider permission before any automated live access or public deployment.
+Run `python -m pytest -q`. Core tests use mocked responses. Public remote deployment, authenticated account integration, optimization and predictive modeling are planned, not implemented. Verify provider permission before any automated live access or public deployment.
 
 ## License
 
