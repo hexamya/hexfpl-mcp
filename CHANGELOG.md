@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0.dev0 — development
+
+- Three MCP reference resources and three parameterized workflow prompts.
+- Read-only tool annotations and server-level instructions.
+- Protocol tests for resource discovery/read and prompt discovery/retrieval.
+- Existing tool signatures retained; live access and HTTP hosting remain unverified.
+
 ## 0.2.0rc1 — 2026-12-09
 
 - Player discovery, 26 explicit ranking metrics, recent-window comparison and venue splits.

@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Release candidate: 0.2.0rc1.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.3.0.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -14,6 +14,22 @@ hexfpl-mcp
 ```
 
 The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-mcp` using its absolute executable path. For local inspection: `npx @modelcontextprotocol/inspector hexfpl-mcp`.
+
+## MCP-native experience
+
+The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 15 tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools are explicitly marked closed-world; public-data tools are open-world. Resources and prompts are network-free and never include account details.
+
+Resources:
+- `hexfpl://reference/metrics` — metrics, units and interpretation.
+- `hexfpl://reference/windows` — recent-window and sample semantics.
+- `hexfpl://reference/workflows` — tool selection and limitations.
+
+Prompts (user-selected workflows, not automatic tool execution):
+- `transfer_research(player_a, player_b, horizon="4")`
+- `differential_research(position="MID", max_price="7.0", max_ownership="10")`
+- `manager_review(entry_id, gameweek)`
+
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. Streamable HTTP and more specific structured output schemas are next.
 
 ## Tools
 

@@ -14,6 +14,8 @@ def test_tool_discovery():
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 response = await session.list_tools()
+                assert all(tool.annotations and tool.annotations.readOnlyHint is True and tool.annotations.destructiveHint is False for tool in response.tools)
+                assert {t.name for t in response.tools if t.annotations.openWorldHint is False} == {"get_account_status", "get_my_profile", "get_my_team"}
                 assert {tool.name for tool in response.tools} == {
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
@@ -190,3 +192,46 @@ def test_account_tool_roundtrip_over_stdio(tmp_path):
                 assert failure.isError
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))
+
+
+def test_native_resources_and_prompts_over_stdio():
+    import json
+    from pydantic import AnyUrl
+
+    async def check():
+        params = StdioServerParameters(command=sys.executable, args=["-m", "hexfpl_mcp.server"])
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                resources = await session.list_resources()
+                assert {str(r.uri) for r in resources.resources} == {
+                    "hexfpl://reference/metrics", "hexfpl://reference/windows",
+                    "hexfpl://reference/workflows",
+                }
+                for resource in resources.resources:
+                    result = await session.read_resource(AnyUrl(str(resource.uri)))
+                    assert isinstance(json.loads(result.contents[0].text), dict)
+                prompts = await session.list_prompts()
+                assert {p.name for p in prompts.prompts} == {
+                    "transfer_research", "differential_research", "manager_review",
+                }
+                cases = [
+                    ("transfer_research", {"player_a": "Player A", "player_b": "Player B", "horizon": "4"}, "compare_players"),
+                    ("differential_research", {"position": "MID"}, "find_differentials"),
+                    ("manager_review", {"entry_id": "123", "gameweek": "15"}, "get_manager_team"),
+                ]
+                for name, args, expected in cases:
+                    result = await session.get_prompt(name, args)
+                    assert expected in result.messages[0].content.text
+
+    asyncio.run(asyncio.wait_for(check(), timeout=30))
+
+
+def test_native_prompt_validation():
+    from hexfpl_mcp.native import parse_int, validate_label
+    import pytest
+    for value in ("0", "11", "-1", "abc"):
+        with pytest.raises(ValueError):
+            parse_int(value, 1, 10, "horizon")
+    with pytest.raises(ValueError):
+        validate_label("")
