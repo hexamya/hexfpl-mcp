@@ -50,3 +50,5 @@ reproducible pipeline. No real-world accuracy or improvement is claimed.
 - Held-out evaluation: not executed.
 - Third-party client evaluation: not executed.
 - Public release of research results: not yet ready.
+
+A local archive adapter is implemented; see [dataset preparation](dataset-preparation.md). Real dataset acquisition and normalization remain unverified.

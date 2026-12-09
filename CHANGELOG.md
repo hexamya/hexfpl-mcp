@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0.dev1 — development
+
+- Local raw archive preparation CLI with pre/post capture references, checked final outcomes, conservative history coverage, JSON/gzip input and SHA-256 input manifest.
+- Synthetic adapter tests and preparation guide. No live downloads or real dataset imports; source rights and provenance remain open.
+
 ## 0.5.0.dev0 — development
 
 - Historical source assessment and preregistered baseline evaluation protocol.

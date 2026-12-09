@@ -40,3 +40,7 @@ Keep authorized raw inputs outside the repository. Only publish aggregate
 results after checking rights. Run the existing forecast/backtest contract
 with separately supplied outcomes; exact input-byte hashes identify the
 evaluated dataset without publishing it.
+
+## Additional format candidate
+
+[TopMarx/fpl](https://github.com/TopMarx/fpl) documents raw per-player element-summary, bootstrap, fixtures and live gameweek JSON plus capture metadata. This is a closer structural fit for the local adapter than a bootstrap-only archive. Inspect pinned revisions and finalization evidence, not latest files; rights and genuine capture provenance remain open. The adapter accepts these raw API shapes but has not been tested against that archive's actual files.
