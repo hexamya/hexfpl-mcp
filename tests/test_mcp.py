@@ -18,7 +18,7 @@ def test_tool_discovery():
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
-                    "get_manager_history",
+                    "get_manager_history", "preview_lineup",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))
@@ -130,3 +130,15 @@ def test_manager_tools_public_only(monkeypatch):
     assert server.get_manager_history(42, True)["transfer_log"]["reported_count"] == 0
     with pytest.raises(ValueError):
         server.get_manager_history(42, True, 201)
+
+
+def test_preview_lineup_uses_only_bootstrap(monkeypatch):
+    from hexfpl_mcp import server
+    class FakeClient:
+        def bootstrap(self):
+            return {"teams": [], "element_types": [], "elements": [], "events": []}
+    monkeypatch.setattr(server, "client", FakeClient())
+    result = server.preview_lineup(list(range(1, 16)), list(range(1, 12)), 1, 2,
+                                  [12, 13, 14, 15])
+    assert result["valid"] is False and result["submitted"] is False
+    assert any(e["code"] == "unknown_players" for e in result["errors"])

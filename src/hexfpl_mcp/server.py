@@ -4,6 +4,7 @@ from .analytics import cards, search, differentials, Position, SortMetric, SortO
 from .performance import Window, Venue, analyze, validate_window
 from .fixtures import FixtureSort, fixture_list, analyze_fixtures, validate_range
 from datetime import datetime, timezone
+from .squad import preview
 from .manager import (normalize_profile, normalize_team, normalize_history,
                       validate_entry, validate_gameweek)
 
@@ -163,6 +164,22 @@ def get_manager_history(entry_id: int, include_transfers: bool = False,
     if include_transfers and not isinstance(transfers, list):
         raise ValueError("Unexpected transfer history response")
     return normalize_history(entry_id, payload, transfers, transfer_limit)
+
+
+@mcp.tool()
+def preview_lineup(squad: list[int], starting_ids: list[int], captain_id: int,
+                   vice_captain_id: int, bench_order: list[int],
+                   gameweek: int | None = None, new_squad_budget_m: float | None = None) -> dict:
+    """Validate and display a proposed FPL lineup without submitting it. Supply 15 squad IDs, 11 starter IDs, distinct starting captain/vice, and four bench IDs (reserve goalkeeper first, then three outfield priorities). Optional gameweek checks published deadline. Only supply new_squad_budget_m to validate a new squad at current list prices and max three per club; existing squads may temporarily exceed the club limit. Does not verify ownership, selling prices, transfers, or chip rules."""
+    if len(squad) > 15 or len(starting_ids) > 11 or len(bench_order) > 4:
+        raise ValueError("Maximum sizes: squad 15, starters 11, bench 4")
+    result = preview(client.bootstrap(), squad, starting_ids, captain_id,
+                     vice_captain_id, bench_order, gameweek, new_squad_budget_m)
+    result["provenance"] = {"source": "FPL bootstrap-static and caller-supplied lineup",
+                            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds": 120,
+                            "rules": "https://fantasy.premierleague.com/help/rules"}
+    return result
 
 
 def main():

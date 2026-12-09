@@ -28,6 +28,16 @@ The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-m
 - `get_manager_team(entry_id, gameweek)`
 - `get_manager_history(entry_id, include_transfers=False, transfer_limit=50)`
 
+- `preview_lineup(squad, starting_ids, captain_id, vice_captain_id, bench_order, gameweek=None, new_squad_budget_m=None)`
+
+## Lineup preview
+
+Validate a caller-supplied 15-player squad, starting XI, captain/vice and bench. Bench order must be the reserve goalkeeper followed by the three outfield substitutes in priority order. Checks squad quotas (2 GKP, 5 DEF, 5 MID, 3 FWD), all eight legal formations, uniqueness, membership and captaincy. Optional gameweek reports deadline status separately from structural validity. Player availability warnings do not automatically invalidate a lineup.
+
+For an existing squad, club-limit excess is a warning because real-life transfers can temporarily cause four or more players from a club. For a new squad only, supply `new_squad_budget_m` to enforce the three-per-club rule and budget at current list prices, in GBP millions. This is not a transfer budget or a calculation of sale prices. No changes are submitted. The tool does not verify account ownership, transfer legality, chip status, or optimize points.
+
+References: [FPL rules](https://fantasy.premierleague.com/help/rules), [FPL FAQs](https://fantasy.premierleague.com/help/faqs).
+
 ## Manager intelligence
 
 Use a numeric FPL entry ID, not account credentials. Public profile includes reported rank, points and last-deadline finances; personal account identifiers are omitted. Public picks expose reported starting order, captain/vice flags, scoring multipliers, chip, auto substitutions and current player catalog enrichment. Current catalog prices and clubs must not be interpreted as historical purchase/sale prices or clubs. Historical financial values are converted from tenths of GBP millions; nulls remain unknown.
@@ -67,7 +77,7 @@ Example MCP arguments for `get_fixture_outlook`: `{"n": 4, "clubs": ["ARS", "LIV
 
 ## Development
 
-Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, lineup validation, optimization and predictive modeling are planned, not implemented. Check current FPL usage terms before public deployment.
+Run `python -m pytest -q`. Core tests use mocked responses. Remote Streamable HTTP deployment, authenticated account integration, optimization and predictive modeling are planned, not implemented. Check current FPL usage terms before public deployment.
 
 ## License
 
