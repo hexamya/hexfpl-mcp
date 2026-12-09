@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.3.0.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.3.0.dev1.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -29,7 +29,13 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. Streamable HTTP and more specific structured output schemas are next.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 15 tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is next.
+
+## Structured outputs
+
+All 15 tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
+
+CI verifies tool discovery schemas and synthetic public-tool round trips over stdio, with no live FPL calls. Clients must inspect the advertised schema and handle MCP errors separately.
 
 ## Tools
 

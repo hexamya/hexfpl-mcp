@@ -1,0 +1,430 @@
+"""Wire contracts for the MCP SDK's Pydantic-backed structured outputs.
+
+Domain functions continue returning ordinary dicts. Nullable keys remain present;
+legacy upstream numeric strings are preserved where the v0.2 contract used them.
+"""
+from typing import Literal
+from typing_extensions import TypedDict, NotRequired
+
+Numeric = int | float | str
+NullableNumeric = Numeric | None
+
+
+class Provenance(TypedDict):
+    source: str
+    analyzed_at_utc: str
+    cache_max_age_seconds: int
+    scope: NotRequired[str]
+    note: NotRequired[str]
+    endpoints: NotRequired[list[str]]
+    rules: NotRequired[str]
+
+
+class PlayerCard(TypedDict):
+    id: int
+    name: str
+    full_name: str
+    team: str | int
+    team_id: int
+    position: str | int
+    price_m: float
+    points: int | None
+    form: NullableNumeric
+    ownership_pct: NullableNumeric
+    minutes: int | None
+    status: str | None
+    news: str | None
+    chance_of_playing_next_round: int | None
+    xg: NullableNumeric
+    xa: NullableNumeric
+    xgi: float | None
+    xgc: NullableNumeric
+    starts: int | None
+    goals: int | None
+    assists: int | None
+    clean_sheets: int | None
+    defensive_contributions: int | None
+    bonus: int | None
+    bps: int | None
+    ict: NullableNumeric
+    transfers_in_event: int | None
+    transfers_out_event: int | None
+    net_transfers_event: float | None
+    points_per_90: float | None
+    xg_per_90: float | None
+    xa_per_90: float | None
+    xgi_per_90: float | None
+    points_per_million: float | None
+
+
+class Gameweek(TypedDict):
+    id: int | None
+    name: str | None
+    deadline_time: str | None
+    finished: bool | None
+    average_entry_score: int | None
+
+
+class GameweekResult(TypedDict):
+    current: Gameweek | None
+    next: Gameweek | None
+
+
+class Coverage(TypedDict):
+    known: int
+    rows: int
+
+
+class MetricTotals(TypedDict):
+    minutes: float | None
+    points: float | None
+    starts: float | None
+    goals: float | None
+    assists: float | None
+    xg: float | None
+    xa: float | None
+    xgi: float | None
+    clean_sheets: float | None
+    xgc: float | None
+    defensive_contributions: float | None
+    bonus: float | None
+    bps: float | None
+    ict: float | None
+
+
+class MetricRates(TypedDict):
+    points: float | None
+    goals: float | None
+    assists: float | None
+    xg: float | None
+    xa: float | None
+    xgi: float | None
+    xgc: float | None
+    defensive_contributions: float | None
+
+
+class PerformanceSummary(TypedDict):
+    fixture_rows: int
+    appearances: int | None
+    zero_minute_rows: int
+    unknown_minute_rows: int
+    totals: MetricTotals
+    per_90: MetricRates
+    per_appearance: MetricRates
+    coverage: dict[str, Coverage]
+
+
+class VenueSplits(TypedDict):
+    home: PerformanceSummary
+    away: PerformanceSummary
+
+
+class PerformanceAnalysis(TypedDict):
+    window: Literal["gameweeks", "team_matches", "appearances"]
+    requested_n: int
+    available_units: int
+    venue: Literal["all", "home", "away"]
+    completed_gameweeks: list[int]
+    window_fixture_ids: list[int]
+    included_fixture_ids: list[int]
+    unmatched_current_club_fixture_ids: list[int]
+    summary: PerformanceSummary
+    splits: VenueSplits
+    warnings: list[str]
+
+
+class PlayerAnalysis(TypedDict):
+    player: PlayerCard
+    analysis: PerformanceAnalysis
+
+
+class PlayerHistoryRow(TypedDict):
+    round: int | None
+    opponent_team: int | None
+    was_home: bool | None
+    minutes: int | None
+    total_points: int | None
+    goals_scored: int | None
+    assists: int | None
+    expected_goals: NullableNumeric
+    expected_assists: NullableNumeric
+
+
+class PlayerStatsResult(PlayerAnalysis):
+    history: list[PlayerHistoryRow]
+    provenance: Provenance
+
+
+class ComparisonResult(TypedDict):
+    players: list[PlayerAnalysis]
+    provenance: Provenance
+    comparison_note: str
+
+
+FixtureStatus = Literal["finished", "started_or_provisional", "unassigned_gameweek",
+                        "kickoff_tbc", "scheduled", "unknown"]
+
+
+class FixtureCard(TypedDict):
+    id: int
+    gameweek: int | None
+    home: str | None
+    away: str | None
+    home_id: int
+    away_id: int
+    kickoff_utc: str | None
+    home_fdr: int | None
+    away_fdr: int | None
+    finished: bool | None
+    status: FixtureStatus
+
+
+class TeamFixture(TypedDict):
+    fixture_id: int
+    opponent_id: int
+    opponent: str | None
+    venue: Literal["H", "A"]
+    fdr: int | None
+    kickoff_utc: str | None
+    status: FixtureStatus
+
+
+class ScheduleWeek(TypedDict):
+    gameweek: int
+    fixture_count: int
+    type: Literal["blank", "single", "double", "multiple"]
+    fixtures: list[TeamFixture]
+
+
+class ClubOutlook(TypedDict):
+    club_id: int
+    club: str
+    schedule: list[ScheduleWeek]
+    fixture_count: int
+    home_count: int
+    away_count: int
+    blank_gameweeks: list[int]
+    double_gameweeks: list[int]
+    multiple_fixture_gameweeks: list[int]
+    rated_fixture_count: int
+    average_fdr: float | None
+    easy_fixtures: int | None
+    hard_fixtures: int | None
+    unassigned_fixtures: list[TeamFixture]
+
+
+class FixtureOutlookResult(TypedDict):
+    start_gameweek: int
+    requested_n: int
+    gameweeks: list[int]
+    sort_by: Literal["average_fdr", "fixture_count", "easy_fixtures", "club"]
+    clubs: list[ClubOutlook]
+    warnings: list[str]
+    provenance: Provenance
+
+
+class LivePoint(TypedDict):
+    id: int
+    points: int | None
+    minutes: int | None
+    bonus: int | None
+
+
+class DeadlineFinances(TypedDict):
+    bank_m: float | None
+    team_value_m: float | None
+    total_transfers: int | None
+
+
+class ManagerProfile(TypedDict):
+    entry_id: int
+    team_name: str | None
+    overall_points: int | None
+    overall_rank: int | None
+    gameweek_points: int | None
+    gameweek_rank: int | None
+    current_event: int | None
+    started_event: int | None
+    last_deadline: DeadlineFinances
+    provenance: Provenance
+    warnings: list[str]
+
+
+class ManagerWeek(TypedDict):
+    event: int | None
+    points: int | None
+    total_points: int | None
+    rank: int | None
+    overall_rank: int | None
+    percentile_rank: float | None
+    event_transfers: int | None
+    event_transfers_cost: int | None
+    points_on_bench: int | None
+    bank_m: float | None
+    team_value_m: float | None
+
+
+class CatalogPick(TypedDict):
+    name: str
+    team: str | int
+    team_id: int
+    position: str | int
+    price_m: float
+    status: str | None
+    ownership_pct: NullableNumeric
+
+
+class PublicPick(TypedDict):
+    player_id: int | None
+    position: int | None
+    reported_starting_xi: bool | None
+    multiplier: int | None
+    is_captain: bool | None
+    is_vice_captain: bool | None
+    current_catalog: CatalogPick | None
+
+
+class AutoSubstitution(TypedDict):
+    element_in: int | None
+    element_out: int | None
+    event: int | None
+
+
+class ManagerTeam(TypedDict):
+    entry_id: int
+    gameweek: int
+    snapshot_type: Literal["public_locked_gameweek"]
+    score_status: Literal["finished_and_checked", "provisional", "unknown"]
+    active_chip: str | None
+    picks: list[PublicPick]
+    captain_ids: list[int | None]
+    vice_captain_ids: list[int | None]
+    automatic_substitutions: list[AutoSubstitution] | None
+    reported_gameweek: ManagerWeek
+    unknown_player_ids: list[int | None]
+    provenance: Provenance
+    warnings: list[str]
+
+
+class PastSeason(TypedDict):
+    season_name: str | None
+    total_points: int | None
+    rank: int | None
+
+
+class PlayedChip(TypedDict):
+    name: str | None
+    event: int | None
+
+
+class TransferRecord(TypedDict):
+    event: int | None
+    element_in: int | None
+    element_out: int | None
+    time: str | None
+    buy_price_m: float | None
+    sell_price_m: float | None
+
+
+class TransferLog(TypedDict):
+    reported_count: int
+    returned_count: int
+    truncated: bool
+    records: list[TransferRecord]
+
+
+class ManagerHistory(TypedDict):
+    entry_id: int
+    gameweeks: list[ManagerWeek] | None
+    reported_gameweek_count: int | None
+    reported_transfer_cost: float | None
+    reported_transfer_count: float | None
+    past_seasons: list[PastSeason] | None
+    chips_played: list[PlayedChip] | None
+    transfer_log: TransferLog | None
+    provenance: Provenance
+    warnings: list[str]
+
+
+class LineupPick(TypedDict):
+    player_id: int
+    name: str | None
+    position: str | None
+    club: str | None
+    status: str | None
+    captain: bool
+    vice_captain: bool
+
+
+class BenchPick(LineupPick):
+    role: str
+
+
+class LineupDeadline(TypedDict):
+    gameweek: int | None
+    deadline_utc: str | None
+    status: Literal["not_requested", "unknown", "passed", "upcoming"]
+
+
+# Diagnostics intentionally have different fields for each code.
+# Keep additional details intact rather than dropping variable keys.
+class LineupResult(TypedDict):
+    mode: Literal["new_squad_at_list_prices", "existing_squad"]
+    valid: bool
+    formation: str | None
+    starting_xi: list[LineupPick]
+    bench: list[BenchPick]
+    captain_id: int
+    vice_captain_id: int
+    current_list_cost_m: float | None
+    budget_m: float | None
+    budget_remaining_m: float | None
+    deadline: LineupDeadline
+    errors: list[dict]
+    warnings: list[dict]
+    submitted: Literal[False]
+    note: str
+    provenance: Provenance
+
+
+class AccountStatus(TypedDict):
+    mode: Literal["disabled", "local_snapshot"]
+    available: bool
+    authenticated: Literal[False]
+    live: Literal[False]
+    as_of_utc: NotRequired[str]
+    age_seconds: NotRequired[int]
+
+
+class LocalProfile(TypedDict):
+    entry_id: int
+    season: str
+    gameweek: int
+    as_of_utc: str
+    age_seconds: int
+    source: Literal["user_supplied_local_snapshot"]
+    authenticated: Literal[False]
+    live: Literal[False]
+    warnings: list[str]
+
+
+class LocalPick(TypedDict):
+    player_id: int
+    position: int
+    is_captain: bool
+    is_vice_captain: bool
+    selling_price_m: float | None
+    purchase_price_m: float | None
+
+
+class LocalChip(TypedDict):
+    name: str
+    status: Literal["available", "played", "unavailable", "unknown"]
+
+
+class LocalTeam(LocalProfile):
+    bank_m: float | None
+    free_transfers: int | None
+    picks: list[LocalPick]
+    chips: list[LocalChip] | None
+    submitted: Literal[False]

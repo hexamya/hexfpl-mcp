@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev1 — development
+
+- Explicit typed output contracts for all 15 tools, with nullable versus optional fields and nested analytical results.
+- SDK-generated output schemas and structuredContent tests across public tools using a synthetic stdio server.
+- Explicit typing-extensions dependency for Python 3.11 TypedDict compatibility; no change to analytics formulas or live access policy.
+
 ## 0.3.0.dev0 — development
 
 - Three MCP reference resources and three parameterized workflow prompts.

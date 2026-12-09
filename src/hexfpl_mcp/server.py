@@ -1,6 +1,10 @@
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from .native import register_native
+from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonResult,
+                      FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
+                      ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
+                      LocalProfile, LocalTeam)
 from .client import FPLClient
 from .analytics import cards, search, differentials, Position, SortMetric, SortOrder
 from .performance import Window, Venue, analyze, validate_window
@@ -24,7 +28,7 @@ def search_players(query: str = "", limit: int = 10, position: Position | None =
                    max_price: float | None = None, min_ownership: float | None = None,
                    max_ownership: float | None = None, min_minutes: int | None = None,
                    available_only: bool = False, sort_by: SortMetric | None = None,
-                   order: SortOrder = "desc") -> list[dict]:
+                   order: SortOrder = "desc") -> list[PlayerCard]:
     """Discover players from a single current-season FPL snapshot. Query is optional; clubs accept exact short/full names or ID strings. Prices in GBP millions; ownership in percent. Filter bounds inclusive. With no query/sort, rank by season points. For per-90 metrics set a sensible minimum minutes (e.g. 450). Unknown rank values excluded. Form and event transfers are FPL snapshot fields, not last-N analysis or predictions."""
     return search(client.bootstrap(), query, limit, position=position, clubs=clubs,
                   min_price=min_price, max_price=max_price, min_ownership=min_ownership,
@@ -32,7 +36,7 @@ def search_players(query: str = "", limit: int = 10, position: Position | None =
                   available_only=available_only, sort_by=sort_by, order=order)
 
 @mcp.tool(annotations=PUBLIC_READ)
-def get_gameweek() -> dict:
+def get_gameweek() -> GameweekResult:
     """Return current and next gameweek with UTC deadlines as reported by FPL."""
     events = client.bootstrap()["events"]
     fields = ("id", "name", "deadline_time", "finished", "average_entry_score")
@@ -63,7 +67,7 @@ def _provenance():
 
 @mcp.tool(annotations=PUBLIC_READ)
 def get_player_stats(player_id: int, window: Window = "gameweeks", n: int = 5,
-                     venue: Venue = "all") -> dict:
+                     venue: Venue = "all") -> PlayerStatsResult:
     """Return season history plus recent performance. Choose completed gameweeks, documented team matches (including zero minutes), or appearances. Venue is applied after selecting the window."""
     validate_window(window, n, venue)
     bootstrap, fixtures = _performance_context()
@@ -81,7 +85,7 @@ def get_player_stats(player_id: int, window: Window = "gameweeks", n: int = 5,
 
 @mcp.tool(annotations=PUBLIC_READ)
 def compare_players(player_ids: list[int], window: Window = "gameweeks", n: int = 5,
-                    venue: Venue = "all") -> dict:
+                    venue: Venue = "all") -> ComparisonResult:
     """Compare 2–5 distinct current-season players using identical window rules and explicit data coverage. Returns raw evidence, not a recommendation or forecast."""
     validate_window(window, n, venue)
     if not 2 <= len(player_ids) <= 5 or len(set(player_ids)) != len(player_ids) or any(i < 1 for i in player_ids):
@@ -99,7 +103,7 @@ def compare_players(player_ids: list[int], window: Window = "gameweeks", n: int 
 
 
 @mcp.tool(annotations=PUBLIC_READ)
-def get_fixtures(gameweek: int, n: int = 1, clubs: list[str] | None = None) -> list[dict]:
+def get_fixtures(gameweek: int, n: int = 1, clubs: list[str] | None = None) -> list[FixtureCard]:
     """List published fixtures over 1–10 gameweeks. Optional clubs use exact short/full names or ID strings. Ratings are each club's own FPL difficulty. Unassigned fixtures are available via get_fixture_outlook."""
     validate_range(gameweek, n)
     return fixture_list(client.bootstrap(), client.fixtures(), gameweek, n, clubs)
@@ -108,7 +112,7 @@ def get_fixtures(gameweek: int, n: int = 1, clubs: list[str] | None = None) -> l
 @mcp.tool(annotations=PUBLIC_READ)
 def get_fixture_outlook(start_gameweek: int | None = None, n: int = 5,
                         clubs: list[str] | None = None,
-                        sort_by: FixtureSort = "average_fdr") -> dict:
+                        sort_by: FixtureSort = "average_fdr") -> FixtureOutlookResult:
     """Compare published club schedules, home/away, blanks, doubles, unassigned fixtures, rating coverage and fixture-weighted mean FDR. Defaults to next gameweek, up to 10 weeks, and easiest mean FDR first. FDR is not predicted points; count and coverage matter. Missing ratings are never imputed."""
     if not 1 <= n <= 10:
         raise ValueError("n must be between 1 and 10")
@@ -122,7 +126,7 @@ def get_fixture_outlook(start_gameweek: int | None = None, n: int = 5,
     return result
 
 @mcp.tool(annotations=PUBLIC_READ)
-def get_live_points(gameweek: int, player_ids: list[int]) -> list[dict]:
+def get_live_points(gameweek: int, player_ids: list[int]) -> list[LivePoint]:
     """Return provisional FPL gameweek points for up to 50 player IDs."""
     if not 1 <= len(player_ids) <= 50 or any(i < 1 for i in player_ids):
         raise ValueError("Supply 1–50 positive player IDs")
@@ -136,21 +140,21 @@ def get_live_points(gameweek: int, player_ids: list[int]) -> list[dict]:
 def find_differentials(max_ownership: float = 10.0, max_price: float = 15.0,
                        min_minutes: int = 270, limit: int = 10,
                        position: Position | None = None, clubs: list[str] | None = None,
-                       sort_by: SortMetric = "form", order: SortOrder = "desc") -> list[dict]:
+                       sort_by: SortMetric = "form", order: SortOrder = "desc") -> list[PlayerCard]:
     """Discover available low-owned players using the shared season snapshot engine. Default ranks by published FPL form; alternative metrics include xgi_per_90 and net_transfers_event. Thresholds inclusive, unknown values excluded when filtering/ranking. Not a points forecast."""
     return differentials(client.bootstrap(), max_ownership, max_price, min_minutes, limit,
                          position=position, clubs=clubs, sort_by=sort_by, order=order)
 
 
 @mcp.tool(annotations=PUBLIC_READ)
-def get_manager_profile(entry_id: int) -> dict:
+def get_manager_profile(entry_id: int) -> ManagerProfile:
     """Read a public FPL entry profile by positive numeric entry ID: team name, points, ranks and last-deadline financial values. Does not access private account state or return account holder identifiers."""
     validate_entry(entry_id)
     return normalize_profile(entry_id, client.entry(entry_id))
 
 
 @mcp.tool(annotations=PUBLIC_READ)
-def get_manager_team(entry_id: int, gameweek: int) -> dict:
+def get_manager_team(entry_id: int, gameweek: int) -> ManagerTeam:
     """Read a public locked squad for a specified GW1–38. Returns pick order, captain and vice flags, multipliers, auto substitutions, active chip and reported gameweek points. Current catalog prices are not historical sale prices. May be unavailable before the deadline. Not the editable squad."""
     validate_entry(entry_id)
     validate_gameweek(gameweek)
@@ -160,7 +164,7 @@ def get_manager_team(entry_id: int, gameweek: int) -> dict:
 
 @mcp.tool(annotations=PUBLIC_READ)
 def get_manager_history(entry_id: int, include_transfers: bool = False,
-                        transfer_limit: int = 50) -> dict:
+                        transfer_limit: int = 50) -> ManagerHistory:
     """Read public gameweek history, season summaries, chips played, reported transfers and points costs. Optionally fetch public transfer log (latest 1–200 records) with transaction-time prices. Not current free transfers, chip inventory or live account state."""
     validate_entry(entry_id)
     if not 1 <= transfer_limit <= 200:
@@ -175,7 +179,7 @@ def get_manager_history(entry_id: int, include_transfers: bool = False,
 @mcp.tool(annotations=PUBLIC_READ)
 def preview_lineup(squad: list[int], starting_ids: list[int], captain_id: int,
                    vice_captain_id: int, bench_order: list[int],
-                   gameweek: int | None = None, new_squad_budget_m: float | None = None) -> dict:
+                   gameweek: int | None = None, new_squad_budget_m: float | None = None) -> LineupResult:
     """Validate and display a proposed FPL lineup without submitting it. Supply 15 squad IDs, 11 starter IDs, distinct starting captain/vice, and four bench IDs (reserve goalkeeper first, then three outfield priorities). Optional gameweek checks published deadline. Only supply new_squad_budget_m to validate a new squad at current list prices and max three per club; existing squads may temporarily exceed the club limit. Does not verify ownership, selling prices, transfers, or chip rules."""
     if len(squad) > 15 or len(starting_ids) > 11 or len(bench_order) > 4:
         raise ValueError("Maximum sizes: squad 15, starters 11, bench 4")
@@ -189,19 +193,19 @@ def preview_lineup(squad: list[int], starting_ids: list[int], captain_id: int,
 
 
 @mcp.tool(annotations=LOCAL_READ)
-def get_account_status() -> dict:
+def get_account_status() -> AccountStatus:
     """Check whether an optional local manual account snapshot is available. Not an FPL login or authentication check."""
     return account_status(configured_provider())
 
 
 @mcp.tool(annotations=LOCAL_READ)
-def get_my_profile() -> dict:
+def get_my_profile() -> LocalProfile:
     """Read the entry ID, season and timestamp from the configured local user-supplied snapshot. No credentials or verified account ownership."""
     return account_profile(configured_provider())
 
 
 @mcp.tool(annotations=LOCAL_READ)
-def get_my_team() -> dict:
+def get_my_team() -> LocalTeam:
     """Read manually supplied squad, selling prices, purchase prices, bank, free transfers and chip status from the configured local snapshot. Values may be stale; no live authentication or submission. Unknown finances remain null."""
     return load_account(configured_provider())
 

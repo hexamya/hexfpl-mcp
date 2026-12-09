@@ -14,6 +14,12 @@ def test_tool_discovery():
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 response = await session.list_tools()
+                assert all(tool.outputSchema and tool.outputSchema["type"] == "object"
+                           and tool.outputSchema.get("properties") for tool in response.tools)
+                schemas = {t.name: t.outputSchema for t in response.tools}
+                assert "players" in schemas["compare_players"]["properties"]
+                assert "bank_m" in schemas["get_my_team"]["properties"]
+                assert "result" in schemas["search_players"]["properties"]
                 assert all(tool.annotations and tool.annotations.readOnlyHint is True and tool.annotations.destructiveHint is False for tool in response.tools)
                 assert {t.name for t in response.tools if t.annotations.openWorldHint is False} == {"get_account_status", "get_my_profile", "get_my_team"}
                 assert {tool.name for tool in response.tools} == {
@@ -183,9 +189,8 @@ def test_account_tool_roundtrip_over_stdio(tmp_path):
                 await session.initialize()
                 response = await session.call_tool("get_my_team", {})
                 assert not response.isError
-                payload = getattr(response, "structuredContent", None)
-                if payload is None:
-                    payload = json.loads(response.content[0].text)
+                payload = response.structuredContent
+                assert payload is not None
                 assert payload["bank_m"] == 1.2 and payload["entry_id"] == 42
                 assert payload["authenticated"] is False and len(payload["picks"]) == 15
                 failure = await session.call_tool("compare_players", {"player_ids": [1, 1]})

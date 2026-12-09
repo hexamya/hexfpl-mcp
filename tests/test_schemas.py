@@ -1,0 +1,109 @@
+"""Validate generated wire contracts and exercise real MCP calls with synthetic data."""
+import asyncio
+import sys
+
+import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pydantic import TypeAdapter, ValidationError
+
+from hexfpl_mcp.schemas import AccountStatus, LocalTeam, PlayerCard
+from hexfpl_mcp.analytics import cards
+
+
+def test_required_nullable_and_optional_are_distinct():
+    status = {"mode": "disabled", "available": False, "authenticated": False, "live": False}
+    assert TypeAdapter(AccountStatus).validate_python(status) == status
+    with pytest.raises(ValidationError):
+        TypeAdapter(AccountStatus).validate_python({**status, "authenticated": True})
+    with pytest.raises(ValidationError):
+        TypeAdapter(LocalTeam).validate_python(status)
+
+
+def test_player_card_preserves_numeric_strings_and_nulls():
+    data = {"teams": [{"id": 1, "short_name": "TST"}],
+            "element_types": [{"id": 3, "singular_name_short": "MID"}],
+            "elements": [{"id": 1, "web_name": "Player", "team": 1,
+                          "element_type": 3, "now_cost": 60, "selected_by_percent": "4.0",
+                          "expected_goals": "1.50"}]}
+    card = cards(data)[0]
+    result = TypeAdapter(PlayerCard).validate_python(card)
+    assert result == card and result["xa"] is None
+    assert result["ownership_pct"] == "4.0"
+    with pytest.raises(ValidationError):
+        TypeAdapter(PlayerCard).validate_python({k: v for k, v in card.items() if k != "xa"})
+
+
+# The subprocess injects a deterministic data provider. No live FPL calls.
+SYNTHETIC_SERVER = r'''
+from hexfpl_mcp import server
+
+class FakeClient:
+    def bootstrap(self):
+        return {"teams": [{"id": 1, "short_name": "A"}, {"id": 2, "short_name": "B"}],
+                "element_types": [{"id": 3, "singular_name_short": "MID"}],
+                "elements": [{"id": i, "web_name": f"P{i}", "team": 1, "element_type": 3,
+                              "now_cost": 60, "minutes": 450, "total_points": i,
+                              "expected_goals": "2", "expected_assists": "1",
+                              "selected_by_percent": "4", "status": "a", "form": "5"}
+                             for i in range(1, 16)],
+                "events": [{"id": 1, "finished": True}, {"id": 2, "is_next": True}]}
+    def fixtures(self):
+        return [{"id": 1, "event": 1, "team_h": 1, "team_a": 2,
+                 "finished": True, "team_h_difficulty": 2, "team_a_difficulty": 4,
+                 "kickoff_time": "2026-08-01T15:00:00Z"}]
+    def player(self, i):
+        return {"history": [{"fixture": 1, "minutes": 90, "total_points": i, "was_home": True}]}
+    def live(self, gw):
+        return {"elements": [{"id": 1, "stats": {"total_points": 5, "minutes": 90}}]}
+    def entry(self, i):
+        return {"id": i, "name": "Synthetic", "last_deadline_bank": 0}
+    def entry_picks(self, i, gw):
+        return {"entry_history": {"event": gw},
+                "picks": [{"element": p, "position": p, "is_captain": p == 1}
+                          for p in range(1, 16)]}
+    def entry_history(self, i):
+        return {"current": [{"event": 1, "event_transfers": 0, "event_transfers_cost": 0}],
+                "past": [], "chips": []}
+    def entry_transfers(self, i):
+        return [{"event": 1, "element_in": 1, "element_out": 2,
+                 "element_in_cost": 65, "element_out_cost": 60}]
+    def close(self):
+        pass
+
+server.client.close()
+server.client = FakeClient()
+server.main()
+'''
+
+
+def test_public_tool_contracts_over_stdio():
+    async def check():
+        params = StdioServerParameters(command=sys.executable, args=["-c", SYNTHETIC_SERVER])
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                cases = [
+                    ("search_players", {"position": "MID"}, "result"),
+                    ("find_differentials", {}, "result"),
+                    ("get_gameweek", {}, "next"),
+                    ("get_player_stats", {"player_id": 1}, "analysis"),
+                    ("compare_players", {"player_ids": [1, 2]}, "players"),
+                    ("get_fixtures", {"gameweek": 1}, "result"),
+                    ("get_fixture_outlook", {"start_gameweek": 1, "n": 1}, "clubs"),
+                    ("get_live_points", {"gameweek": 1, "player_ids": [1]}, "result"),
+                    ("get_manager_profile", {"entry_id": 1}, "last_deadline"),
+                    ("get_manager_team", {"entry_id": 1, "gameweek": 1}, "picks"),
+                    ("get_manager_history", {"entry_id": 1, "include_transfers": True}, "transfer_log"),
+                    ("preview_lineup", {"squad": list(range(1,16)), "starting_ids": list(range(1,12)),
+                                        "captain_id": 1, "vice_captain_id": 2, "bench_order": [12,13,14,15]}, "errors"),
+                ]
+                for name, args, key in cases:
+                    result = await session.call_tool(name, args)
+                    assert not result.isError, (name, result.content)
+                    assert result.structuredContent is not None, name
+                    assert key in result.structuredContent, name
+                invalid = await session.call_tool("get_manager_profile", {"entry_id": 0})
+                assert invalid.isError
+
+    asyncio.run(asyncio.wait_for(check(), timeout=40))
