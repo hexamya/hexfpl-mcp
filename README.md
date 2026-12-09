@@ -19,7 +19,8 @@ The process speaks MCP over stdio; configure your MCP client to launch `hexfpl-m
 - `get_gameweek()`
 - `get_player_stats(player_id, window, n, venue)`
 - `compare_players(player_ids, window, n, venue)`
-- `get_fixtures(gameweek)`
+- `get_fixtures(gameweek, n=1, clubs=None)`
+- `get_fixture_outlook(start_gameweek=None, n=5, clubs=None, sort_by='average_fdr')`
 - `get_live_points(gameweek, player_ids)`
 - `find_differentials(max_ownership, max_price, min_minutes, limit)` — shared discovery filters; defaults to FPL form, not a forecast.
 
@@ -43,6 +44,14 @@ Both player tools support three window types:
 `n` is 1–38 (default 5); `venue` is all, home or away and filters AFTER the window is selected. Compare 2–5 distinct players. Results include totals, per-90 and per-appearance metrics, home/away splits, included fixture IDs, coverage counts and warnings. Missing values are null, not zero. A total is null if any contributing row lacks the metric. Unmatched current-club fixtures are flagged, not counted as appearances or absences.
 
 Examples: compare two transfer targets over five completed gameweeks, or compare their last five appearances to assess on-pitch production. These are descriptive statistics, not forecasts. Compare minutes and coverage before interpreting rates.
+
+## Fixture intelligence
+
+Compare any clubs or the entire league across 1–10 published gameweeks. By default, the outlook begins at the next gameweek as reported by FPL; the default horizon is shortened at season end. Explicit ranges must remain within GW1–38. Match list output remains compatible with the original one-gameweek call.
+
+Each club includes opponent, home/away, own published FDR, kickoff/status, blank/double/multiple gameweeks, total fixture count, rating coverage and unassigned fixtures. Unassigned matches are shown separately rather than guessed into a future week; blank/double status is provisional. Sort by average FDR (ascending), fixture count or easy fixtures (descending), or club name. Mean FDR weights each scheduled match equally; it is a descriptive ordinal heuristic, not a probability or points forecast. Unknown or invalid ratings make the mean and easy/hard counts null; blanks are not assigned a difficulty.
+
+Example MCP arguments for `get_fixture_outlook`: `{"n": 4, "clubs": ["ARS", "LIV"], "sort_by": "average_fdr"}`. Combine this with player discovery and compare_players for transfer research without inventing expected points.
 
 ## Development
 

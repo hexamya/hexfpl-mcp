@@ -2,6 +2,7 @@ from mcp.server.fastmcp import FastMCP
 from .client import FPLClient
 from .analytics import cards, search, differentials, Position, SortMetric, SortOrder
 from .performance import Window, Venue, analyze, validate_window
+from .fixtures import FixtureSort, fixture_list, analyze_fixtures, validate_range
 from datetime import datetime, timezone
 
 mcp = FastMCP("HexFPL")
@@ -89,16 +90,27 @@ def compare_players(player_ids: list[int], window: Window = "gameweeks", n: int 
 
 
 @mcp.tool()
-def get_fixtures(gameweek: int) -> list[dict]:
-    """Return fixtures and FPL difficulty ratings for a gameweek."""
-    if not 1 <= gameweek <= 38:
-        raise ValueError("gameweek must be between 1 and 38")
-    teams = {t["id"]: t["short_name"] for t in client.bootstrap()["teams"]}
-    return [{"id": f["id"], "home": teams.get(f["team_h"]), "away": teams.get(f["team_a"]),
-             "kickoff_utc": f.get("kickoff_time"), "home_fdr": f.get("team_h_difficulty"),
-             "away_fdr": f.get("team_a_difficulty"), "finished": f.get("finished")}
-            for f in client.fixtures() if f.get("event") == gameweek]
+def get_fixtures(gameweek: int, n: int = 1, clubs: list[str] | None = None) -> list[dict]:
+    """List published fixtures over 1–10 gameweeks. Optional clubs use exact short/full names or ID strings. Ratings are each club's own FPL difficulty. Unassigned fixtures are available via get_fixture_outlook."""
+    validate_range(gameweek, n)
+    return fixture_list(client.bootstrap(), client.fixtures(), gameweek, n, clubs)
 
+
+@mcp.tool()
+def get_fixture_outlook(start_gameweek: int | None = None, n: int = 5,
+                        clubs: list[str] | None = None,
+                        sort_by: FixtureSort = "average_fdr") -> dict:
+    """Compare published club schedules, home/away, blanks, doubles, unassigned fixtures, rating coverage and fixture-weighted mean FDR. Defaults to next gameweek, up to 10 weeks, and easiest mean FDR first. FDR is not predicted points; count and coverage matter. Missing ratings are never imputed."""
+    if not 1 <= n <= 10:
+        raise ValueError("n must be between 1 and 10")
+    if start_gameweek is not None:
+        validate_range(start_gameweek, n)
+    result = analyze_fixtures(client.bootstrap(), client.fixtures(), start_gameweek, n, clubs, sort_by)
+    result["provenance"] = {"source": "FPL bootstrap-static, fixtures",
+                            "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
+                            "cache_max_age_seconds": 120,
+                            "note": "Analysis time is not upstream publication time."}
+    return result
 
 @mcp.tool()
 def get_live_points(gameweek: int, player_ids: list[int]) -> list[dict]:

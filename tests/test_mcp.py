@@ -17,6 +17,7 @@ def test_tool_discovery():
                 assert {tool.name for tool in response.tools} == {
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
+                    "get_fixture_outlook",
                 }
 
     asyncio.run(asyncio.wait_for(check(), timeout=30))
@@ -72,3 +73,27 @@ def test_discovery_tools_use_one_snapshot_per_call(monkeypatch):
     assert fake.calls == 1
     assert server.find_differentials(sort_by="xgi_per_90")[0]["id"] == 1
     assert fake.calls == 2
+
+
+def test_fixture_tools_share_snapshot(monkeypatch):
+    from hexfpl_mcp import server
+
+    class FakeClient:
+        calls = []
+        def bootstrap(self):
+            self.calls.append("bootstrap")
+            return {"teams": [{"id": 1, "short_name": "A"}, {"id": 2, "short_name": "B"}],
+                    "events": [{"id": 10, "is_next": True}]}
+        def fixtures(self):
+            self.calls.append("fixtures")
+            return [{"id": 1, "event": 10, "team_h": 1, "team_a": 2,
+                     "team_h_difficulty": 2, "team_a_difficulty": 4,
+                     "finished": False, "started": False}]
+
+    fake = FakeClient()
+    monkeypatch.setattr(server, "client", fake)
+    result = server.get_fixture_outlook(n=1)
+    assert result["clubs"][0]["average_fdr"] == 2
+    assert result["provenance"]["source"] == "FPL bootstrap-static, fixtures"
+    assert fake.calls == ["bootstrap", "fixtures"]
+    assert server.get_fixtures(10)[0]["away_fdr"] == 4
