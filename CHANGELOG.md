@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0.dev0 — development
+
+- Live manager scores and conditional autosubs, reported rank change, selected-cohort EO and score exposure, caller-supplied rank histogram safety thresholds.
+- Typed contracts, bounded sample requests and synthetic regressions; no global population provider added.
+
 ## 0.7.0.dev0 — development
 
 - Manager context, chip inventory, published next-week expected points, bounded transfer recommendations, explicit multiweek scenario planner.

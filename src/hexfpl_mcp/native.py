@@ -42,6 +42,7 @@ def register_native(mcp):
             "player_research": ["search_players", "compare_players", "get_fixture_outlook"],
             "manager_review": ["get_manager_profile", "get_manager_team", "get_manager_history", "get_manager_transfer_status"],
             "manager_planning": ["get_manager_context", "get_manager_chips", "get_expected_points", "recommend_transfers", "plan_manager_squad"],
+            "live_review": ["get_manager_live_status", "get_live_rank", "get_effective_ownership", "analyze_manager_rank_risk", "get_safety_score"],
             "market_research": ["get_price_predictions", "get_player_price_history", "get_transfer_market", "get_player_risks"],
             "captain_research": ["search_players", "analyze_captains"],
             "transfer_scenarios": ["evaluate_transfer_scenarios", "compare_players", "get_fixture_outlook"],
