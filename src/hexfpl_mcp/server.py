@@ -8,6 +8,10 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
+from .advanced import (LeagueKind, validate_league, manager_leagues, league_standings,
+                       compare_managers as compare_public_managers, transfer_performance, player_career, opponent_history)
+from .schemas import (ManagerLeaguesResult, LeagueStandingsResult, ManagerComparisonResult,
+                      TransferPerformanceResult, PlayerCareerResult, OpponentHistoryResult)
 from .aggregate_live import (Cohort, aggregate_ownership, aggregate_risk, configured_histogram)
 from .live_intelligence import (resolve_event as resolve_live_event, live_team, sample_ownership,
                                  sample_risk, reported_rank, safety_score, _sample_ids as validate_sample_ids)
@@ -473,6 +477,55 @@ def analyze_manager_rank_risk(entry_id: int, sample_entry_ids: list[int] | None 
     return sample_risk(entry_id, data, event, payload, samples, client.live(gw), player_ids, limit)
 
 
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_manager_leagues(entry_id: int) -> ManagerLeaguesResult:
+    """List publicly reported Classic and H2H leagues, IDs, ranks and reported size. No account-holder identity, join codes or private memberships."""
+    validate_entry(entry_id)
+    return manager_leagues(entry_id, client.entry(entry_id))
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_league_standings(league_id: int, kind: LeagueKind = "classic", page: int = 1,
+                         phase: int = 1, limit: int = 50) -> LeagueStandingsResult:
+    """Read one public Classic or H2H standings page in one upstream request, up to 50 rows (default 50). Page 1–1000; use has_next for more pages. Classic phase 1 is overall. Specify correct league kind. Preserve provider ranks and ties; no account-holder names or join codes."""
+    validate_league(league_id, kind, page, phase, limit)
+    return league_standings(league_id, kind, page, phase, client.league(league_id, kind, page, phase), limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def compare_managers(entry_ids: list[int], gameweek: int | None = None) -> ManagerComparisonResult:
+    """Compare 2–20 independently selected managers: current reported points, rank and finances. Optional locked gameweek adds squads, captain flags and selected-group template/EO. Explicit partial coverage. For league standings with up to 50 rows in one call use get_league_standings instead."""
+    return compare_public_managers(client, entry_ids, gameweek)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def analyze_transfer_performance(entry_id: int, n: int = 5) -> TransferPerformanceResult:
+    """Compare incoming/outgoing raw points over last 1–6 checked gameweeks and deduct hits once per week. Excludes Wildcard, Free Hit, transfer chains and incomplete data. Not counterfactual team scoring, captain/bench or long-horizon transfer evaluation."""
+    return transfer_performance(client, entry_id, n)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_player_career(player_id: int) -> PlayerCareerResult:
+    """FPL published past-season summaries and current partial season, points, minutes, goals, assists, clean sheets, bonus, xG/xA and seasonal prices where available. Not full football career or historical fixture-level archive."""
+    validate_entry(player_id)
+    data = client.bootstrap()
+    if not any(p.get("id") == player_id for p in data["elements"]):
+        raise ValueError("Unknown player ID")
+    return player_career(data, player_id, client.player(player_id))
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_player_opponent_history(player_id: int, opponent_id: int, venue: Venue = "all") -> OpponentHistoryResult:
+    """Current-season checked FPL fixture history against a current-season club ID, optional home/away, including recorded zero-minute games. No multi-season opponent inference; missing data is not zero."""
+    validate_entry(player_id)
+    validate_entry(opponent_id)
+    data = client.bootstrap()
+    if not any(p.get("id") == player_id for p in data["elements"]) or not any(t.get("id") == opponent_id for t in data["teams"]):
+        raise ValueError("Unknown player or club ID")
+    return opponent_history(data, player_id, client.player(player_id), opponent_id, venue)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
@@ -482,6 +535,8 @@ PUBLIC_TOOLS = (
     get_manager_transfer_status, get_player_risks,
     get_manager_context, get_manager_chips, get_expected_points, recommend_transfers, plan_manager_squad,
     get_manager_live_status, get_effective_ownership, get_live_rank, get_safety_score, analyze_manager_rank_risk,
+    get_manager_leagues, get_league_standings, compare_managers, analyze_transfer_performance,
+    get_player_career, get_player_opponent_history,
 )
 
 

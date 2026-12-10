@@ -6,6 +6,7 @@ from threading import RLock
 import httpx
 
 from .manager import validate_entry, validate_gameweek
+from .advanced import sanitize_memberships, sanitize_standings, validate_league
 
 
 class FPLClient:
@@ -21,7 +22,7 @@ class FPLClient:
         self._cache = {}
         self._lock = RLock()
 
-    def _get(self, path: str, ttl: int, expected=dict, profile=False):
+    def _get(self, path: str, ttl: int, expected=dict, profile=False, league=False):
         with self._lock:
             now = time.monotonic()
             cached = self._cache.get(path)
@@ -55,7 +56,12 @@ class FPLClient:
                           "summary_event_points", "summary_event_rank", "current_event",
                           "started_event", "last_deadline_bank", "last_deadline_value",
                           "last_deadline_total_transfers")
+                memberships = sanitize_memberships(data.get('leagues'))
                 data = {key: data[key] for key in fields if key in data}
+                if memberships is not None:
+                    data['leagues'] = memberships
+            if league:
+                data = sanitize_standings(data)
             if len(self._cache) >= 256:
                 self._cache.pop(next(iter(self._cache)))
             self._cache[path] = (time.monotonic() + ttl, data)
@@ -91,6 +97,13 @@ class FPLClient:
     def entry_transfers(self, entry_id: int):
         validate_entry(entry_id)
         return self._get(f"entry/{entry_id}/transfers/", 120, expected=list)
+
+    def league(self, league_id, kind="classic", page=1, phase=1):
+        validate_league(league_id, kind, page, phase)
+        path = f"leagues-{kind}/{league_id}/standings/?page_new_entries={page}&page_standings={page}"
+        if kind == "classic":
+            path += f"&phase={phase}"
+        return self._get(path, 120, league=True)
 
     def close(self):
         with self._lock:

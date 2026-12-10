@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0.dev0 — development
+
+- Six read-only advanced analytics tools: public memberships, full 50-row Classic/H2H standings pages, bounded manager comparisons/template, immediate transfer performance, player career and opponent history.
+- Typed contracts, privacy allowlists and synthetic 50-row/one-request regression tests.
+
 ## 0.8.0.dev0 — development
 
 - Live manager scores and conditional autosubs, reported rank change, selected-cohort EO and score exposure, caller-supplied rank histogram safety thresholds.
