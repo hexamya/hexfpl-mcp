@@ -126,7 +126,7 @@ All five are read-only and use existing public endpoint/cache boundaries. No new
 - `get_manager_context`: public manager report with last locked squad, permanent squad (Free Hit rollback), starting FT and chip inventory.
 - `get_manager_chips`: conditional chip availability under standard 2026/27 two-half rules.
 - `get_expected_points`: provider ep_next for aligned next gameweek only; no later-week extrapolation.
-- `recommend_transfers`: bounded single/double shortlist with optimized XI/captain gain, caller scores, conditional affordability and hits.
+- `recommend_transfers`: bounded single/double shortlist with optimized XI/captain gain, optional entry ID for last permanent squad and provider scores, conditional affordability and hits.
 - `plan_manager_squad`: simulate 1–5 consecutive future weeks with caller-supplied scores, sale/buy prices, bank, FT and chip history. Free Hit restores squad/bank. No account changes.
 
 ## Tools

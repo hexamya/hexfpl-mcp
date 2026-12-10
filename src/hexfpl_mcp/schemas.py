@@ -843,6 +843,10 @@ class RecommendedMove(TypedDict):
 
 
 class TransferRecommendationsResult(TypedDict):
+    entry_id: int | None
+    squad_source: str
+    score_source: str
+    reconstructed_starting_ft: int | None
     baseline: PlannedLineup | None
     candidates_evaluated: int
     plans: list[RecommendedMove]

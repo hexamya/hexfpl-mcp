@@ -8,7 +8,7 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
-from .manager_intelligence import context as manager_context, chip_inventory, expected_points as published_points, recommend, plan
+from .manager_intelligence import context as manager_context, chip_inventory, expected_points as published_points, recommendation_for_entry, plan
 from .schemas import (ManagerContextResult, ChipInventoryResult, PublishedPointsResult,
                       SalePriceInput, TransferRecommendationsResult, PlannedWeekInput, PlayedChip, SquadPlanResult)
 from .market import (price_predictions, price_history, transfer_market, player_risks, RiskCategory)
@@ -364,13 +364,14 @@ def get_expected_points(player_ids: list[int] | None = None, limit: int = 30) ->
 
 
 @mcp.tool(annotations=PUBLIC_READ)
-def recommend_transfers(squad: list[int], scores: list[ScoredPlayerInput],
+def recommend_transfers(squad: list[int] | None = None, scores: list[ScoredPlayerInput] | None = None,
+                        entry_id: int | None = None,
                         bank_m: float | None = None, selling_prices: list[SalePriceInput] | None = None,
                         free_transfers: int | None = None, transfers_already_made: int | None = None,
                         max_moves: int = 2, shortlist_per_position: int = 6,
                         limit: int = 10) -> TransferRecommendationsResult:
-    """Rank one/two normal transfers within bounded scored candidate pool by optimized legal XI plus captain gain minus incremental hits. Use get_manager_context and get_expected_points to obtain starting data; user must confirm editable squad, bank, selling prices and remaining FT. Unknowns conditional, not assumed. No future projection or account writes."""
-    return recommend(client.bootstrap(), squad, scores, bank_m=bank_m, selling_prices=selling_prices,
+    """Rank one/two normal transfers within bounded scored candidate pool by optimized legal XI plus captain gain minus incremental hits. Supply entry_id alone for published permanent squad and aligned provider ep_next scores, or override squad/scores explicitly. Confirm editable squad, bank, selling prices and remaining FT. Unknowns conditional, not assumed. No future projection or account writes."""
+    return recommendation_for_entry(client, entry_id, squad, scores, bank_m=bank_m, selling_prices=selling_prices,
                      free_transfers=free_transfers, transfers_already_made=transfers_already_made,
                      max_moves=max_moves, shortlist_per_position=shortlist_per_position, limit=limit)
 

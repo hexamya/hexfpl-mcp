@@ -21,9 +21,19 @@ def _now(now):
 
 def _events(data, now):
     events = data.get("events", [])
-    future = [(e["id"], timestamp(e.get("deadline_time"))) for e in events
-              if type(e.get("id")) is int and 1 <= e["id"] <= 38]
-    return sorted(gw for gw, deadline in future if deadline is not None and deadline > now)
+    if not isinstance(events, list) or len(events) != 38:
+        return []
+    deadlines = {}
+    for e in events:
+        if not isinstance(e, dict) or type(e.get("id")) is not int or not 1 <= e["id"] <= 38:
+            return []
+        gw, deadline = e["id"], timestamp(e.get("deadline_time"))
+        if gw in deadlines or deadline is None:
+            return []
+        deadlines[gw] = deadline
+    if any(deadlines[i] >= deadlines[i+1] for i in range(1,38)):
+        return []
+    return [gw for gw in range(1,39) if deadlines[gw] > now]
 
 
 def chip_inventory(data, entry_id, profile, history, now=None):
@@ -35,12 +45,13 @@ def chip_inventory(data, entry_id, profile, history, now=None):
     # FT conflicts need not invalidate an otherwise complete chip history.
     first, last = profile.get("started_event"), status["last_locked_gameweek"]
     rows, raw = history.get("current"), history.get("chips")
-    complete = (type(first) is int and opened is not None and last is not None and first <= opened
+    complete = (type(first) is int and opened is not None and last is not None and 1 <= first <= opened
                 and isinstance(rows, list) and all(isinstance(r, dict) for r in rows)
+                and all(type(r.get("event")) is int for r in rows)
                 and len(rows) == len(set(r.get("event") for r in rows))
                 and set(r.get("event") for r in rows) == set(range(first, opened))
                 and isinstance(raw, list))
-    if first == opened and isinstance(rows, list) and not rows and isinstance(raw, list) and not raw:
+    if type(first) is int and first == opened and isinstance(rows, list) and not rows and isinstance(raw, list) and not raw:
         complete = True
     played = []
     used = set()
@@ -108,7 +119,7 @@ def context(client, entry_id, now=None):
                                "Unpublished transfers and current sale prices are unknown."]}
 
 
-def expected_points(data, fixtures, player_ids=None, limit=30, now=None):
+def expected_points(data, fixtures, player_ids=None, limit=30, now=None, *, internal_full=False):
     now = _now(now)
     future = _events(data, now)
     opened = future[0] if future else None
@@ -148,7 +159,7 @@ def expected_points(data, fixtures, player_ids=None, limit=30, now=None):
     rows.sort(key=lambda r: (r["expected_points"] is None, -(r["expected_points"] or 0), r["player_id"]))
     return {"gameweek": opened, "provider_week_aligned": aligned,
             "players_considered": len(rows), "known_count": sum(r["expected_points"] is not None for r in rows),
-            "players": rows[:limit],
+            "players": rows if internal_full else rows[:limit],
             "analyzed_at_utc": now.isoformat(),
             "warnings": ["Published FPL ep_next, not a HexFPL validated forecast. Do not extrapolate to later gameweeks.",
                          "No multiplication for double gameweeks; no scheduled fixture yields unknown rather than a confirmed blank."]}
@@ -236,9 +247,11 @@ def recommend(data, squad, scores, *, bank_m=None, selling_prices=None, free_tra
             raise ValueError("Selling price exceeds current list price")
     baseline = _lineup(catalog, ids, score)
     warnings = ["Conditional shortlist, not a global transfer optimum. Single-week XI plus normal captain; no autosub model.",
-                "Scores are caller supplied, not validated projections. Unknown selling prices, funds, FT or transfer count prevent verified feasibility.",
+                "Scores are objective inputs, not validated projections. Unknown selling prices, funds, FT or transfer count prevent verified feasibility.",
                 "Unknown-budget candidates may be listed as conditional; no account writes."]
-    output = {"baseline": baseline, "candidates_evaluated": 0, "plans": [], "warnings": warnings}
+    output = {"baseline": baseline, "candidates_evaluated": 0, "plans": [], "warnings": warnings,
+              "entry_id": None, "squad_source": "caller_supplied", "score_source": "caller_supplied",
+              "reconstructed_starting_ft": None}
     if baseline is None:
         warnings.append("Missing squad scores; cannot rank transfers.")
         return output
@@ -298,8 +311,8 @@ def plan(data, squad, bank_m, free_transfers, weeks, played_chips, now=None):
     if bank is None or type(free_transfers) is not int or not 0 <= free_transfers <= 5:
         raise ValueError("Known bank and starting free transfers (0–5) required")
     future = _events(data, _now(now))
-    if not 1 <= len(weeks) <= 5 or [w["gameweek"] for w in weeks] != future[:len(weeks)]:
-        raise ValueError("Plan 1–5 consecutive upcoming gameweeks starting with the open deadline")
+    if not future or future[0] == 1 or not 1 <= len(weeks) <= 5 or [w["gameweek"] for w in weeks] != future[:len(weeks)]:
+        raise ValueError("Plan 1–5 consecutive upcoming gameweeks starting with the open deadline after GW1")
     if len(played_chips) > 8:
         raise ValueError("Too many played chips")
     used, fh_weeks, occupied = set(), set(), set()
@@ -357,5 +370,51 @@ def plan(data, squad, bank_m, free_transfers, weeks, played_chips, now=None):
     return {"weeks": results, "total_net_points": round(total,4), "final_squad_ids": sorted(ids),
             "final_bank_m": bank/10, "final_free_transfers": free_transfers,
             "warnings": ["Scenario only: scores, prices, initial squad, FT and played chips are caller supplied.",
-                         "No actual future price or point prediction; no unpublished transfers, first-deadline unlimited transfers, or autosubs simulated.",
-                         "One chip per half; Free Hit restores squad and bank; Wildcard/Free Hit retain FT. Nothing submitted."]}
+                         "No actual future price or point prediction; assume no prior or additional moves in the first planned week. No first-deadline unlimited transfers or autosubs simulated.",
+                         "One chip per half; Free Hit restores squad and bank without simulating market price changes; Wildcard/Free Hit retain FT. Nothing submitted."]}
+
+
+def recommendation_for_entry(client, entry_id, squad=None, scores=None, **options):
+    """Convenience orchestration, with explicit snapshot provenance and unknowns."""
+    if entry_id is None and squad is None:
+        raise ValueError("Provide entry_id or squad")
+    source = "caller_supplied"
+    if entry_id is not None:
+        data, ctx = context(client, entry_id)
+        if squad is None:
+            team = ctx["last_permanent_team"]
+            if team is None:
+                raise ValueError("No published permanent squad; provide current squad explicitly")
+            squad = [p["player_id"] for p in team["picks"]]
+            source = "last_published_permanent_squad"
+        starting_ft = ctx["transfer_status"]["free_transfers_at_start"]
+    else:
+        data, starting_ft = client.bootstrap(), None
+    catalog = _catalog(data)
+    ids = _squad(catalog, squad)
+    score_source = "caller_supplied"
+    if scores is None:
+        predicted = expected_points(data, client.fixtures(), internal_full=True)
+        if not predicted["provider_week_aligned"]:
+            raise ValueError("Provider ep_next not aligned; supply explicit scores")
+        known = {r["player_id"]: r["expected_points"] for r in predicted["players"] if r["expected_points"] is not None}
+        # Fixed, bounded candidate coverage across positions and budgets.
+        keep = set(ids)
+        for pos in QUOTAS:
+            pool = [i for i in known if i not in ids and catalog[i]["element_type"] == pos
+                    and catalog[i].get("status") == "a" and type(catalog[i].get("now_cost")) is int]
+            keep.update(sorted(pool, key=lambda i: (-known[i], i))[:30])
+            keep.update(sorted(pool, key=lambda i: (catalog[i]["now_cost"], -known[i], i))[:6])
+        scores = [{"player_id": i, "score": known[i]} for i in sorted(keep) if i in known]
+        score_source = "published_fpl_ep_next"
+    result = recommend(data, squad, scores, **options)
+    result.update(squad_source=source, score_source=score_source,
+                  entry_id=entry_id, reconstructed_starting_ft=starting_ft)
+    if source != "caller_supplied":
+        result["warnings"].append("Published permanent squad may differ from editable squad; confirm all inputs before acting.")
+        # Even with caller-provided funds/prices, squad membership is not verified.
+        for p in result["plans"]:
+            p["feasibility"] = "conditional_unknown"
+    if score_source == "published_fpl_ep_next":
+        result["warnings"].append("Uses provider ep_next as one-week scores; not a validated HexFPL forecast.")
+    return result

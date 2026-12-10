@@ -84,3 +84,30 @@ def test_context_freehit():
     r=check(ManagerContextResult,context(Fake(),42,NOW)[1])
     assert r["last_locked_team"]["gameweek"]==19
     assert r["last_permanent_team"]["gameweek"]==18
+
+
+def test_entry_recommendation_automatic(monkeypatch):
+    from hexfpl_mcp.manager_intelligence import recommendation_for_entry
+    import hexfpl_mcp.manager_intelligence as mi
+    d=fixture()
+    monkeypatch.setattr(mi,"_now",lambda now: NOW)
+    class Fake:
+        def bootstrap(self): return d
+        def entry(self,i): return {"id":i,"started_event":1}
+        def entry_history(self,i): return {"current":[{"event":i,"event_transfers":0,"event_transfers_cost":0} for i in range(1,20)],"chips":[]}
+        def entry_picks(self,i,gw): return {"active_chip":None,"picks":[{"element":j,"position":j} for j in range(1,16)],"entry_history":{"event":gw}}
+        def fixtures(self): return [{"id":i,"event":20,"team_h":i,"team_a":17} for i in range(1,17)]
+    r=check(TransferRecommendationsResult,recommendation_for_entry(Fake(),42))
+    assert r["squad_source"]=="last_published_permanent_squad"
+    assert r["score_source"]=="published_fpl_ep_next"
+    assert r["reconstructed_starting_ft"]==5
+    assert r["plans"][0]["feasibility"]=="conditional_unknown"
+    assert r["plans"][0]["additional_hit"] is None
+
+def test_missing_schedule_and_first_deadline():
+    d=fixture()
+    d["events"].pop()
+    assert expected_points(d,[],[1],now=NOW)["provider_week_aligned"] is False
+    d=fixture(1)
+    with pytest.raises(ValueError):
+        plan(d,list(range(1,16)),1,2,[{"gameweek":1,"chip":None,"moves":[],"scores":scores()}],[],NOW)
