@@ -41,7 +41,7 @@ def register_native(mcp):
         return json.dumps({
             "player_research": ["search_players", "compare_players", "get_fixture_outlook"],
             "manager_review": ["get_manager_profile", "get_manager_team", "get_manager_history", "get_manager_transfer_status"],
-            "manager_planning": ["get_manager_context", "get_manager_chips", "get_expected_points", "recommend_transfers", "plan_manager_squad"],
+            "manager_planning": ["get_manager_context", "get_manager_chips", "get_expected_points", "recommend_transfers", "plan_manager_squad", "optimize_multiweek_lineup", "optimize_multiweek_transfers"],
             "live_review": ["get_manager_live_status", "get_live_rank", "get_effective_ownership", "analyze_manager_rank_risk", "get_safety_score"],
             "league_research": ["get_manager_leagues", "get_league_standings", "compare_managers"],
             "historical_research": ["analyze_transfer_performance", "get_player_career", "get_player_opponent_history"],

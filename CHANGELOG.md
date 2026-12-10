@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1.dev0 — development
+
+- Data-first: one optional private projection retrieval tool, explicit source/freshness, pagination and no silent ep_next fallback.
+- Two standard provider-independent multiweek lineup and transfer utilities consuming caller scores and configurable strategy weights. Standard catalog: 40 public, 43 stdio; +1 only with private API configuration.
+
 ## 0.9.0.dev0 — development
 
 - Six read-only advanced analytics tools: public memberships, full 50-row Classic/H2H standings pages, bounded manager comparisons/template, immediate transfer performance, player career and opponent history.

@@ -15,6 +15,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import PlainTextResponse
 
 from .native import register_native
+from .private_predictions import register_private_tools
 from .server import INSTRUCTIONS, LOCAL_READ, PUBLIC_READ, PUBLIC_TOOLS, client, estimate_points
 
 CHATGPT_SAN = "mtls.prod.connectors.openai.com"
@@ -98,6 +99,7 @@ def create_chatgpt_server(hostname: str, *, live_data: bool = False) -> FastMCP:
         register_native(server)
         for tool in PUBLIC_TOOLS:
             server.add_tool(tool, annotations=PUBLIC_READ)
+        register_private_tools(server, client, PUBLIC_READ)
     server.add_tool(estimate_points, annotations=LOCAL_READ)
     return server
 

@@ -1200,3 +1200,98 @@ class OpponentHistoryResult(TypedDict):
     assists: int | None
     analyzed_at_utc: str
     warnings: list[str]
+
+
+# Data-first projections and independent multiweek utilities (v0.9.1)
+class HexProjectionPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    status: str | None
+    position: str | None
+    price_m: float | None
+    club_id: int | None
+    expected_points: list[float | None]
+    total_expected_points: float | None
+
+
+class HexProjectionResult(TypedDict):
+    source: str
+    season: str
+    generated_at_utc: str
+    gameweeks: list[int]
+    warnings: list[str]
+    players: list[HexProjectionPlayer]
+    players_considered: int
+    complete_player_count: int
+    offset: int
+    next_offset: int | None
+    truncated: bool
+    sort_by: Literal["player_id","total_expected_points"]
+
+
+class MultiweekScoreInput(TypedDict):
+    player_id: int
+    scores: list[float | None]
+
+
+class DecisionPolicyInput(TypedDict, total=False):
+    decay: float
+    bench_weights: list[float]
+    bench_gk_weight: float
+    vice_weight: float
+    free_transfer_value: float
+    min_gain: float
+    available_incoming_only: bool
+
+
+class DecisionPolicy(TypedDict):
+    decay: float
+    bench_weights: list[float]
+    bench_gk_weight: float
+    vice_weight: float
+    free_transfer_value: float
+    min_gain: float
+    available_incoming_only: bool
+
+
+class MultiweekUtilityMetadata(TypedDict):
+    score_source: Literal["caller_supplied_unverified"]
+    gameweeks: list[int]
+    policy: DecisionPolicy
+    captain_ids: list[int | None]
+    warnings: list[str]
+
+
+class MultiweekUtilityWeek(TypedDict):
+    gameweek: int
+    lineup: PlannedLineup
+    weighted_utility: float
+
+
+class MultiweekLineupResult(MultiweekUtilityMetadata):
+    weeks: list[MultiweekUtilityWeek | None]
+    missing_gameweeks: list[int]
+    discounted_utility: float | None
+
+
+class MultiweekTransferPlan(TypedDict):
+    out_ids: list[int]
+    in_ids: list[int]
+    buy_cost_m: float
+    bank_after_m: float | None
+    hit_points: int | None
+    free_transfer_opportunity_cost: float | None
+    gross_utility_gain: float
+    net_utility_gain: float | None
+    feasibility: Literal["conditional_known_inputs", "conditional_unknown"]
+    weeks: list[MultiweekUtilityWeek]
+
+
+class MultiweekTransferResult(MultiweekUtilityMetadata):
+    baseline_utility: float | None
+    plans: list[MultiweekTransferPlan]
+    candidates_evaluated: int
+    missing_squad_player_ids: list[int]
+    decision_note: str
+    search_complete: bool
+    shortlisted_player_ids: list[int]
