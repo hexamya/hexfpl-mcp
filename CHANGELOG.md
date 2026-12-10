@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0.dev0 — development
+
+- Manager context, chip inventory, published next-week expected points, bounded transfer recommendations, explicit multiweek scenario planner.
+- Typed contracts and synthetic tests; no new data provider or account access.
+
 ## 0.6.0.dev0 — development
 
 - Five read-only market tools: published price projections, fixture price history, event transfer market, transfer allowance reconstruction and player risks.
