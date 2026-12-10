@@ -40,7 +40,8 @@ def register_native(mcp):
         """Tool selection guide and capability boundaries."""
         return json.dumps({
             "player_research": ["search_players", "compare_players", "get_fixture_outlook"],
-            "manager_review": ["get_manager_profile", "get_manager_team", "get_manager_history"],
+            "manager_review": ["get_manager_profile", "get_manager_team", "get_manager_history", "get_manager_transfer_status"],
+            "market_research": ["get_price_predictions", "get_player_price_history", "get_transfer_market", "get_player_risks"],
             "captain_research": ["search_players", "analyze_captains"],
             "transfer_scenarios": ["evaluate_transfer_scenarios", "compare_players", "get_fixture_outlook"],
             "lineup_optimization": ["optimize_starting_xi", "preview_lineup"],
@@ -96,11 +97,11 @@ def register_native(mcp):
         entry = parse_int(entry_id, 1, 10**12, "entry_id")
         gw = parse_int(gameweek, 1, 38, "gameweek")
         return ("Review public FPL entry " + str(entry) + " for gameweek " + str(gw) +
-                ". Use get_manager_profile, get_manager_team and get_manager_history. "
+                ". Use get_manager_profile, get_manager_team, get_manager_history and get_manager_transfer_status. "
                 "Separate reported pick order, captain/vice, scoring multipliers and auto substitutions. "
                 "Summarize rank trend, reported transfer costs and chips played. "
                 "Use get_fixture_outlook for relevant clubs if planning ahead. "
-                "Do not infer current editable squad, bank, free transfers or remaining chips. "
+                "Distinguish reconstructed starting free transfers from unknown remaining transfers now. Do not infer the current editable squad, bank or remaining chips. "
                 "Ask the user for missing current context; never request credentials or submit changes.")
 
 
