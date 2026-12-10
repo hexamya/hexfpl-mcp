@@ -8,6 +8,9 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
+from .manager_intelligence import context as manager_context, chip_inventory, expected_points as published_points, recommendation_for_entry, plan
+from .schemas import (ManagerContextResult, ChipInventoryResult, PublishedPointsResult,
+                      SalePriceInput, TransferRecommendationsResult, PlannedWeekInput, PlayedChip, SquadPlanResult)
 from .market import (price_predictions, price_history, transfer_market, player_risks, RiskCategory)
 from .transfer_status import manager_transfer_status
 from .schemas import (PricePredictionsResult, PlayerPriceHistoryResult, TransferMarketResult,
@@ -340,6 +343,46 @@ def get_player_risks(player_ids: list[int] | None = None, position: Position | N
                         categories=categories, limit=limit)
 
 
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_manager_context(entry_id: int) -> ManagerContextResult:
+    """One public manager report: profile, reconstructed starting free transfers, chip inventory and latest locked/permanent squad (step back past Free Hit). Not the current editable team. Does not expose account identity or credentials."""
+    return manager_context(client, entry_id)[1]
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_manager_chips(entry_id: int) -> ChipInventoryResult:
+    """Reconstruct chip availability for the open week under standard 2026/27 rules from complete public history. One set per half, consecutive Free Hit restriction, first-deadline limits. Unknown current chip activation."""
+    validate_entry(entry_id)
+    return chip_inventory(client.bootstrap(), entry_id, client.entry(entry_id), client.entry_history(entry_id))
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_expected_points(player_ids: list[int] | None = None, limit: int = 30) -> PublishedPointsResult:
+    """Read official published ep_next only for aligned next gameweek, with fixture counts and unknown handling. No extrapolation to later weeks or calibrated prediction. Supply up to 100 IDs or rank catalog."""
+    return published_points(client.bootstrap(), client.fixtures(), player_ids, limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def recommend_transfers(squad: list[int] | None = None, scores: list[ScoredPlayerInput] | None = None,
+                        entry_id: int | None = None,
+                        bank_m: float | None = None, selling_prices: list[SalePriceInput] | None = None,
+                        free_transfers: int | None = None, transfers_already_made: int | None = None,
+                        max_moves: int = 2, shortlist_per_position: int = 6,
+                        limit: int = 10) -> TransferRecommendationsResult:
+    """Rank one/two normal transfers within bounded scored candidate pool by optimized legal XI plus captain gain minus incremental hits. Supply entry_id alone for published permanent squad and aligned provider ep_next scores, or override squad/scores explicitly. Confirm editable squad, bank, selling prices and remaining FT. Unknowns conditional, not assumed. No future projection or account writes."""
+    return recommendation_for_entry(client, entry_id, squad, scores, bank_m=bank_m, selling_prices=selling_prices,
+                     free_transfers=free_transfers, transfers_already_made=transfers_already_made,
+                     max_moves=max_moves, shortlist_per_position=shortlist_per_position, limit=limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def plan_manager_squad(squad: list[int], bank_m: float, free_transfers: int,
+                       weeks: list[PlannedWeekInput], played_chips: list[PlayedChip]) -> SquadPlanResult:
+    """Simulate 1–5 consecutive open gameweeks with explicit weekly scores, transfer prices and chip history. Provide actual current squad, bank and remaining FT. Includes legal lineups, chip effects, hits, FT rollover and Free Hit restoration. Assumes no further transfers outside plan; no writes, first-deadline unlimited mode or automatic forecasts."""
+    return plan(client.bootstrap(), squad, bank_m, free_transfers, weeks, played_chips)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
@@ -347,6 +390,7 @@ PUBLIC_TOOLS = (
     evaluate_transfer_scenarios, optimize_starting_xi, optimize_squad,
     get_price_predictions, get_player_price_history, get_transfer_market,
     get_manager_transfer_status, get_player_risks,
+    get_manager_context, get_manager_chips, get_expected_points, recommend_transfers, plan_manager_squad,
 )
 
 

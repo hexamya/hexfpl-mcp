@@ -773,3 +773,116 @@ class ManagerTransferStatus(TypedDict):
     chips_played: list[PlayedChip] | None
     provenance: Provenance
     warnings: list[str]
+
+
+# Manager intelligence (v0.7)
+class ChipAvailability(TypedDict):
+    chip: str
+    played_gameweeks: list[int]
+    open_gameweek_status: str
+
+
+class ChipInventoryResult(TypedDict):
+    entry_id: int
+    open_gameweek: int | None
+    history_complete: bool
+    chips: list[ChipAvailability]
+    warnings: list[str]
+
+
+class ManagerContextResult(TypedDict):
+    profile: ManagerProfile
+    transfer_status: ManagerTransferStatus
+    chip_inventory: ChipInventoryResult
+    last_locked_team: ManagerTeam | None
+    last_permanent_team: ManagerTeam | None
+    warnings: list[str]
+
+
+class PublishedPointsPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    expected_points: float | None
+    scheduled_fixture_count: int | None
+    status: str | None
+
+
+class PublishedPointsResult(TypedDict):
+    gameweek: int | None
+    provider_week_aligned: bool
+    players_considered: int
+    known_count: int
+    players: list[PublishedPointsPlayer]
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class SalePriceInput(TypedDict):
+    player_id: int
+    selling_price_m: float | None
+
+
+class PlannedLineup(TypedDict):
+    starting_ids: list[int]
+    bench_order: list[int]
+    captain_id: int
+    vice_captain_id: int
+    objective_points: float
+
+
+class RecommendedMove(TypedDict):
+    out_ids: list[int]
+    in_ids: list[int]
+    buy_cost_m: float
+    bank_after_m: float | None
+    additional_hit: int | None
+    gross_gain: float
+    net_gain: float | None
+    feasibility: Literal["feasible_under_assumptions", "conditional_unknown"]
+    lineup: PlannedLineup
+
+
+class TransferRecommendationsResult(TypedDict):
+    entry_id: int | None
+    squad_source: str
+    score_source: str
+    reconstructed_starting_ft: int | None
+    baseline: PlannedLineup | None
+    candidates_evaluated: int
+    plans: list[RecommendedMove]
+    warnings: list[str]
+
+
+class PlannedMoveInput(TypedDict):
+    out_id: int
+    in_id: int
+    selling_price_m: float
+    buy_price_m: float
+
+
+class PlannedWeekInput(TypedDict):
+    gameweek: int
+    chip: Literal["wildcard", "freehit", "bboost", "3xc"] | None
+    moves: list[PlannedMoveInput]
+    scores: list[ScoredPlayerInput]
+
+
+class PlannedWeekResult(TypedDict):
+    gameweek: int
+    chip: str | None
+    squad_ids: list[int]
+    bank_m: float
+    free_transfers_before: int
+    free_transfers_next: int
+    hit: int
+    net_points: float
+    lineup: PlannedLineup
+
+
+class SquadPlanResult(TypedDict):
+    weeks: list[PlannedWeekResult]
+    total_net_points: float
+    final_squad_ids: list[int]
+    final_bank_m: float
+    final_free_transfers: int
+    warnings: list[str]
