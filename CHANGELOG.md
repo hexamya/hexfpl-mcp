@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1.dev0 — development
+
+- Optional private projection provider contract and four conditionally registered decision tools; explicit source and freshness, no silent ep_next fallback.
+- Standard catalog unchanged without provider environment configuration.
+
 ## 0.9.0.dev0 — development
 
 - Six read-only advanced analytics tools: public memberships, full 50-row Classic/H2H standings pages, bounded manager comparisons/template, immediate transfer performance, player career and opponent history.

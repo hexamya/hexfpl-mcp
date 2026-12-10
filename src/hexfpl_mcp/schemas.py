@@ -1200,3 +1200,71 @@ class OpponentHistoryResult(TypedDict):
     assists: int | None
     analyzed_at_utc: str
     warnings: list[str]
+
+
+# Optional private forecast tools (v0.9.1)
+class HexProjectionPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    status: str | None
+    expected_points: list[float | None]
+    total_expected_points: float | None
+
+
+class HexProjectionMetadata(TypedDict):
+    source: str
+    season: str
+    generated_at_utc: str
+    gameweeks: list[int]
+    warnings: list[str]
+
+
+class HexProjectionResult(HexProjectionMetadata):
+    players: list[HexProjectionPlayer]
+    players_considered: int
+    truncated: bool
+
+
+class HexCaptainCandidate(HexProjectionPlayer):
+    rank_eligible: bool
+
+
+class HexCaptainResult(HexProjectionMetadata):
+    candidates: list[HexCaptainCandidate]
+    captain_id: int | None
+    vice_captain_id: int | None
+
+
+class HexForecastWeek(TypedDict):
+    gameweek: int
+    lineup: PlannedLineup
+    weighted_utility: float
+
+
+class HexLineupResult(HexProjectionMetadata):
+    squad_source: str
+    weeks: list[HexForecastWeek | None]
+    missing_gameweeks: list[int]
+    decision_note: str
+
+
+class HexTransferPlan(TypedDict):
+    out_ids: list[int]
+    in_ids: list[int]
+    buy_cost_m: float
+    bank_after_m: float | None
+    hit_points: int | None
+    free_transfer_opportunity_cost: float | None
+    gross_utility_gain: float
+    net_utility_gain: float | None
+    feasibility: Literal["conditional_known_inputs", "conditional_unknown"]
+    weeks: list[HexForecastWeek]
+
+
+class HexTransferResult(HexProjectionMetadata):
+    squad_source: str
+    baseline_utility: float | None
+    plans: list[HexTransferPlan]
+    candidates_evaluated: int
+    missing_squad_player_ids: list[int]
+    decision_note: str

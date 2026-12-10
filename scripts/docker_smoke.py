@@ -58,7 +58,7 @@ def main():
     assert run("image", "inspect", "--format", "{{.Config.User}}", image) == "10001:10001"
     uid = run("run", "--rm", "--network", "none", *RESTRICTIONS,
               "--entrypoint", "python", image, "-c",
-              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.9.0.dev0'; print(os.getuid())")
+              "import os; from importlib.metadata import version; assert version('hexfpl-mcp') == '0.9.1.dev0'; print(os.getuid())")
     assert uid == "10001"
     asyncio.run(asyncio.wait_for(stdio_smoke(image), timeout=40))
     with socket.socket() as sock:

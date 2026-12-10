@@ -1,6 +1,6 @@
 # HexFPL MCP
 
-**Development version: 0.9.0.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
+**Development version: 0.9.1.dev0.** Local development preview; live API compatibility and provider authorization have not been verified. See [release audit](docs/release-audit.md) and [changelog](CHANGELOG.md).
 
 A read-only Model Context Protocol server for Fantasy Premier League data and analytics. Unofficial; not affiliated with the Premier League. Uses undocumented public endpoints that may change or become unavailable. Player IDs are season-specific; live scores are provisional. No FPL credentials or LLM API keys required.
 
@@ -147,6 +147,10 @@ Optional operator-provisioned aggregate cohort and rank files are supported thro
 - `analyze_transfer_performance`: immediate raw player-point gain minus reported hits in 1–6 checked gameweeks, excluding transfer chips/chains and incomplete data. Not a counterfactual team score.
 - `get_player_career`: FPL published seasonal summaries and current partial season.
 - `get_player_opponent_history`: current-season checked opponent fixture records only.
+
+## Optional private HexFPL predictions
+
+When `HEXFPL_PRIVATE_API_URL` and `HEXFPL_PRIVATE_API_TOKEN` are configured, four additional tools are registered for private forecasts, captaincy, lineups and multiweek transfer recommendations. Without configuration the standard catalog is unchanged. The projection provider and its methodology are private; see only the [versioned data contract](docs/private-predictions.md). No private address, secret, upstream implementation or model weights are included.
 
 ## Tools
 
