@@ -8,6 +8,11 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
+from .aggregate_live import (Cohort, aggregate_ownership, aggregate_risk, configured_histogram)
+from .live_intelligence import (resolve_event as resolve_live_event, live_team, sample_ownership,
+                                 sample_risk, reported_rank, safety_score, _sample_ids as validate_sample_ids)
+from .schemas import (ManagerLiveResult, EffectiveOwnershipResult, LiveRankResult,
+                      RankHistogram, SafetyScoreResult, RankRiskResult)
 from .manager_intelligence import context as manager_context, chip_inventory, expected_points as published_points, recommendation_for_entry, plan
 from .schemas import (ManagerContextResult, ChipInventoryResult, PublishedPointsResult,
                       SalePriceInput, TransferRecommendationsResult, PlannedWeekInput, PlayedChip, SquadPlanResult)
@@ -383,6 +388,91 @@ def plan_manager_squad(squad: list[int], bank_m: float, free_transfers: int,
     return plan(client.bootstrap(), squad, bank_m, free_transfers, weeks, played_chips)
 
 
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_manager_live_status(entry_id: int, gameweek: int | None = None) -> ManagerLiveResult:
+    """Calculate live gross/net points from published locked picks and player points, compare provider-reported points, and project conditional legal autosubs, captain fallback, Bench Boost and Triple Captain. Do not add bonus twice. Defaults to current locked gameweek; not editable squad. Unknown data remains null."""
+    validate_entry(entry_id)
+    data = client.bootstrap()
+    event = resolve_live_event(data, gameweek)
+    gw = event["id"]
+    return live_team(entry_id, data, event, client.entry_picks(entry_id, gw), client.live(gw), client.fixtures())
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_effective_ownership(entry_ids: list[int] | None = None, gameweek: int | None = None,
+                            player_ids: list[int] | None = None, limit: int = 30,
+                            cohort: Cohort | None = None) -> EffectiveOwnershipResult:
+    """Calculate EO from 1–4 caller-selected public entries, or an operator-provisioned aggregate cohort (overall default, top10k, elite, hex). Specify entries OR cohort. If an aggregate is unavailable, return unavailable; never extrapolate from a sample. Reported multiplier basis. Optional player IDs include zero ownership in a complete cohort."""
+    if entry_ids is not None and cohort is not None:
+        raise ValueError("Choose entry_ids or cohort, not both")
+    if entry_ids is not None:
+        validate_sample_ids(entry_ids)
+    data = client.bootstrap()
+    gw = resolve_live_event(data, gameweek)["id"]
+    if entry_ids is None:
+        return aggregate_ownership(data, gw, cohort or "overall", player_ids, limit)
+    samples = [(i, client.entry_picks(i, gw)) for i in entry_ids]
+    return sample_ownership(data, gw, samples, player_ids, limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_live_rank(entry_id: int, gameweek: int | None = None) -> LiveRankResult:
+    """Read FPL's reported current rank/points from the aligned public entry profile and compare previous gameweek rank. Does not independently estimate post-autosub rank. For historical rank use get_manager_history. No claim that profile has caught up with player scoring."""
+    validate_entry(entry_id)
+    data = client.bootstrap()
+    event = resolve_live_event(data, gameweek)
+    return reported_rank(entry_id, data, event, client.entry(entry_id), client.entry_history(entry_id))
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_safety_score(entry_id: int, gameweek: int | None = None,
+                     histogram: RankHistogram | None = None, target_rank: int | None = None,
+                     current_net_points: int | None = None) -> SafetyScoreResult:
+    """Compute conditional safety score or target-rank points line from an explicitly supplied population histogram (same GW, <=15 min old, reported overall or projected post-autosub overall basis). Default target previous rank; ties are intervals. current_net_points must match histogram basis. If omitted, use a configured operator-provisioned aggregate histogram when available, otherwise report unavailable; never invent global safety score."""
+    validate_entry(entry_id)
+    data = client.bootstrap()
+    event = resolve_live_event(data, gameweek)
+    source = "caller_supplied"
+    if histogram is None:
+        histogram = configured_histogram(event["id"])
+        source = "operator_supplied_aggregate"
+    history = client.entry_history(entry_id)
+    try:
+        return safety_score(entry_id, event, history, histogram, target_rank, current_net_points, source=source)
+    except (ValueError, KeyError, TypeError):
+        if source != "operator_supplied_aggregate":
+            raise
+        result = safety_score(entry_id, event, history, None, target_rank, current_net_points)
+        result["warnings"].append("Configured aggregate histogram is invalid or unavailable.")
+        return result
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def analyze_manager_rank_risk(entry_id: int, sample_entry_ids: list[int] | None = None, gameweek: int | None = None,
+                              player_ids: list[int] | None = None, limit: int = 30,
+                              cohort: Cohort | None = None) -> RankRiskResult:
+    """Calculate relative score exposure against 1–3 selected public rivals OR a configured aggregate cohort (overall default, top10k, elite, hex). Per point effect = manager multiplier minus cohort EO/100. Negative means cohort gains more. Not rank movement. Missing aggregate returns unavailable. Exclude target from explicit rivals."""
+    validate_entry(entry_id)
+    if sample_entry_ids is not None and cohort is not None:
+        raise ValueError("Choose sample_entry_ids or cohort, not both")
+    if sample_entry_ids is not None:
+        validate_sample_ids(sample_entry_ids, 3)
+        if entry_id in sample_entry_ids:
+            raise ValueError("Rival sample must exclude target manager")
+    data = client.bootstrap()
+    event = resolve_live_event(data, gameweek)
+    gw = event["id"]
+    if sample_entry_ids is None:
+        ownership = aggregate_ownership(data, gw, cohort or "overall", player_ids, limit, internal_full=True)
+        if ownership["data_status"] != "available":
+            return aggregate_risk(entry_id, data, event, None, ownership, None, limit)
+        return aggregate_risk(entry_id, data, event, client.entry_picks(entry_id, gw), ownership, client.live(gw), limit)
+    payload = client.entry_picks(entry_id, gw)
+    samples = [(i, client.entry_picks(i, gw)) for i in sample_entry_ids]
+    return sample_risk(entry_id, data, event, payload, samples, client.live(gw), player_ids, limit)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
@@ -391,6 +481,7 @@ PUBLIC_TOOLS = (
     get_price_predictions, get_player_price_history, get_transfer_market,
     get_manager_transfer_status, get_player_risks,
     get_manager_context, get_manager_chips, get_expected_points, recommend_transfers, plan_manager_squad,
+    get_manager_live_status, get_effective_ownership, get_live_rank, get_safety_score, analyze_manager_rank_risk,
 )
 
 

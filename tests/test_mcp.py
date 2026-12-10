@@ -30,6 +30,7 @@ def test_tool_discovery():
                     "get_price_predictions", "get_player_price_history", "get_transfer_market",
                     "get_manager_transfer_status", "get_player_risks",
                     "get_manager_context", "get_manager_chips", "get_expected_points", "recommend_transfers", "plan_manager_squad",
+                    "get_manager_live_status", "get_effective_ownership", "get_live_rank", "get_safety_score", "analyze_manager_rank_risk",
                     "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad", "estimate_points",
                 }
 

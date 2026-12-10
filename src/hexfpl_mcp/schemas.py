@@ -886,3 +886,145 @@ class SquadPlanResult(TypedDict):
     final_bank_m: float
     final_free_transfers: int
     warnings: list[str]
+
+
+# Live intelligence (v0.8)
+class LiveManagerPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    position: int
+    appearance_status: Literal["appeared", "missed", "pending", "unknown"]
+    points: int | None
+    minutes: int | None
+    bonus: int | None
+    reported_multiplier: int
+    projected_multiplier: int | None
+
+
+class ProjectedSubstitution(TypedDict):
+    element_out: int
+    element_in: int
+
+
+class ManagerLiveResult(TypedDict):
+    entry_id: int
+    gameweek: int
+    active_chip: str | None
+    players: list[LiveManagerPlayer]
+    reported_gameweek_points: int | None
+    reported_overall_points: int | None
+    reported_overall_rank: int | None
+    reported_multipliers_gross: int | None
+    reported_multipliers_net: int | None
+    projected_gross: int | None
+    projected_net: int | None
+    hit_points: int | None
+    projection_basis: Literal["provider_multipliers", "conditional_autosubs", "unavailable"]
+    projected_autosubs: list[ProjectedSubstitution]
+    projected_captain_id: int | None
+    official_subs_reported: bool
+    fixtures_finished: int
+    fixtures_count: int
+    final_checked: bool
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class SampleOwnershipPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    ownership_pct: float
+    effective_ownership_pct: float
+    captain_multiplier_pct: float
+    zero_multiplier_pct: float
+
+
+class EffectiveOwnershipResult(TypedDict):
+    gameweek: int
+    sample_entry_ids: list[int]
+    sample_size: int
+    cohort: Literal["overall", "top10k", "elite", "hex"] | None
+    population_count: int | None
+    data_status: Literal["available", "unavailable"]
+    source: Literal["public_selected_entries", "operator_supplied_aggregate"]
+    snapshot_generated_at_utc: str | None
+    basis: Literal["reported_scoring_multipliers"]
+    players: list[SampleOwnershipPlayer]
+    truncated: bool
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class RankRiskPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    manager_multiplier: int
+    sample_eo_pct: float
+    relative_points_per_player_point: float
+    observed_player_points: int | None
+    relative_observed_points: float | None
+
+
+class RankRiskResult(TypedDict):
+    entry_id: int
+    gameweek: int
+    sample_entry_ids: list[int]
+    sample_size: int
+    cohort: Literal["overall", "top10k", "elite", "hex"] | None
+    population_count: int | None
+    data_status: Literal["available", "unavailable"]
+    source: Literal["public_selected_entries", "operator_supplied_aggregate"]
+    snapshot_generated_at_utc: str | None
+    players: list[RankRiskPlayer]
+    truncated: bool
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class LiveRankResult(TypedDict):
+    entry_id: int
+    gameweek: int
+    profile_gameweek: int | None
+    provider_week_aligned: bool
+    reported_overall_rank: int | None
+    reported_overall_points: int | None
+    reported_gameweek_rank: int | None
+    reported_gameweek_points: int | None
+    previous_gameweek_rank: int | None
+    previous_gameweek_total: int | None
+    reported_rank_improvement: int | None
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class RankBucket(TypedDict):
+    total_points: int
+    managers: int
+
+
+class RankHistogram(TypedDict):
+    gameweek: int
+    generated_at_utc: str
+    basis: Literal["reported_overall", "projected_post_autosub_overall"]
+    counts: list[RankBucket]
+
+
+class SafetyScoreResult(TypedDict):
+    entry_id: int
+    gameweek: int
+    target_rank: int | None
+    previous_overall_rank: int | None
+    previous_total_points: int | None
+    status: Literal["histogram_required", "stale_histogram", "target_outside_population_or_unknown", "conditional_snapshot"]
+    population_count: int | None
+    snapshot_generated_at_utc: str | None
+    snapshot_basis: str | None
+    snapshot_source: Literal["caller_supplied", "operator_supplied_aggregate"] | None
+    threshold_total_points: int | None
+    threshold_net_gameweek_points: int | None
+    strictly_above_threshold_net_points: int | None
+    caller_current_net_points: int | None
+    additional_points_to_threshold: int | None
+    additional_points_to_strictly_above: int | None
+    rank_interval_at_threshold: list[int] | None
+    warnings: list[str]
