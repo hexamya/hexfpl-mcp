@@ -52,10 +52,21 @@ application/json with a bounded JSON object, for example:
 - HTTP 401/403 if unauthorized, 503 if fresh authorized coverage unavailable.
   The MCP never follows redirects and never silently falls back to public scores.
 
-Optional tools: get_hexfpl_predictions, recommend_hexfpl_captain,
-recommend_hexfpl_lineup, recommend_hexfpl_transfers. The public decision layer
-uses the provider's forecasts rather than ep_next and explicitly labels source
-and generation time. Its downstream transfer utility is a heuristic (weekly
-discount, bench/vice weights and FT opportunity cost), not the private model.
-Public tools remain available and their existing semantics do not change.
-The private provider must have appropriate rights to supply these forecasts.
+Only one optional tool is registered: get_hexfpl_predictions. It retrieves
+forecast rows with optional player ID/position filters, ID or total-xP sort and
+pagination; it does not select a captain, lineup, or transfers. Current catalog
+players without predictions are returned as null, not zero. Source and
+generation time are explicit.
+
+The public optimize_multiweek_lineup and optimize_multiweek_transfers tools
+are always registered in live public-data mode, with or without the private
+provider. They consume explicit caller score arrays, not private API calls.
+An AI can use forecasts as supplied, combine them with other evidence, adjust
+scores to reflect a strategy, or use a completely different forecast source.
+Optional per-week captain locks and configurable utility weights let the caller
+express preferences. No model performance claim is made. The private provider
+must have appropriate rights to supply these forecasts.
+
+Future data contracts (ownership, rank distributions, historical and advanced
+stats) can be added separately when their source coverage and authorization are
+verified; they are not implemented by this contract.

@@ -29,7 +29,7 @@ async def stdio_smoke(image):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert len(tools) == 41
+            assert len(tools) == 43
             assert all(t.outputSchema and t.annotations.readOnlyHint for t in tools)
             result = await session.call_tool("get_account_status", {})
             assert not result.isError, result.content
@@ -44,7 +44,7 @@ async def http_smoke(url):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert len(tools) == 38
+            assert len(tools) == 40
             assert {"get_my_team", "get_my_profile", "get_account_status"}.isdisjoint(
                 {t.name for t in tools})
             assert len((await session.list_prompts()).prompts) == 3

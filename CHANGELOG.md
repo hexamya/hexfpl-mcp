@@ -2,8 +2,8 @@
 
 ## 0.9.1.dev0 — development
 
-- Optional private projection provider contract and four conditionally registered decision tools; explicit source and freshness, no silent ep_next fallback.
-- Standard catalog unchanged without provider environment configuration.
+- Data-first: one optional private projection retrieval tool, explicit source/freshness, pagination and no silent ep_next fallback.
+- Two standard provider-independent multiweek lineup and transfer utilities consuming caller scores and configurable strategy weights. Standard catalog: 40 public, 43 stdio; +1 only with private API configuration.
 
 ## 0.9.0.dev0 — development
 
