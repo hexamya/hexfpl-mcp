@@ -1028,3 +1028,175 @@ class SafetyScoreResult(TypedDict):
     additional_points_to_strictly_above: int | None
     rank_interval_at_threshold: list[int] | None
     warnings: list[str]
+
+
+# Advanced analytics (v0.9)
+class LeagueMembership(TypedDict):
+    league_id: int
+    name: str | None
+    kind: Literal["classic", "h2h"]
+    league_type: str | None
+    rank: int | None
+    previous_rank: int | None
+    reported_size: int | None
+    start_gameweek: int | None
+
+
+class ManagerLeaguesResult(TypedDict):
+    entry_id: int
+    classic: list[LeagueMembership] | None
+    h2h: list[LeagueMembership] | None
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class LeagueStanding(TypedDict):
+    entry_id: int
+    team_name: str | None
+    rank: int | None
+    previous_rank: int | None
+    reported_total: int | None
+    event_total: int | None
+    matches_played: int | None
+    matches_won: int | None
+    matches_drawn: int | None
+    matches_lost: int | None
+    points_for: int | None
+    reported_h2h_points: int | None
+
+
+class LeagueStandingsResult(TypedDict):
+    league_id: int
+    name: str | None
+    kind: Literal["classic", "h2h"]
+    page: int
+    phase: int | None
+    has_next: bool | None
+    page_row_count: int
+    rows: list[LeagueStanding]
+    truncated: bool
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class ComparedManager(TypedDict):
+    profile: ManagerProfile
+    squad_ids: list[int] | None
+    starting_ids: list[int] | None
+    captain_id: int | None
+    vice_captain_id: int | None
+    active_chip: str | None
+
+
+class TemplatePlayer(TypedDict):
+    player_id: int
+    name: str | None
+    owned_count: int
+    starting_count: int
+    captain_flag_count: int
+    ownership_pct: float
+    effective_ownership_pct: float
+
+
+class EntryFailure(TypedDict):
+    entry_id: int
+    reason: str
+
+
+class ManagerComparisonResult(TypedDict):
+    requested_entry_ids: list[int]
+    gameweek: int | None
+    profile_count: int
+    complete_picks_count: int
+    profiles: list[ComparedManager]
+    template: list[TemplatePlayer]
+    profile_failures: list[EntryFailure]
+    pick_failures: list[EntryFailure]
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class TransferPerformanceMove(TypedDict):
+    in_id: int
+    in_name: str | None
+    out_id: int
+    out_name: str | None
+    in_points: int | None
+    out_points: int | None
+    raw_gain: int | None
+
+
+class TransferPerformanceWeek(TypedDict):
+    gameweek: int
+    status: str
+    reported_hit_points: int | None
+    transfer_count: int
+    moves: list[TransferPerformanceMove]
+    raw_points_gain: int | None
+    net_points_gain: int | None
+
+
+class TransferPerformanceResult(TypedDict):
+    entry_id: int
+    requested_finished_gameweeks: list[int]
+    weeks: list[TransferPerformanceWeek]
+    complete_week_count: int
+    raw_gain_covered_weeks: int | None
+    net_gain_covered_weeks: int | None
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class PlayerSeasonSummary(TypedDict):
+    season: str
+    points: int | None
+    minutes: int | None
+    goals: int | None
+    assists: int | None
+    clean_sheets: int | None
+    bonus: int | None
+    start_price_m: float | None
+    end_price_m: float | None
+    xg: float | None
+    xa: float | None
+
+
+class PlayerCareerResult(TypedDict):
+    player_id: int
+    name: str | None
+    past_seasons: list[PlayerSeasonSummary] | None
+    current_season: PlayerSeasonSummary
+    current_list_price_m: float | None
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class OpponentMatch(TypedDict):
+    fixture_id: int
+    gameweek: int
+    kickoff_utc: str
+    venue: Literal["home", "away"]
+    points: int | None
+    minutes: int | None
+    goals: int | None
+    assists: int | None
+    xg: float | None
+    xa: float | None
+
+
+class OpponentHistoryResult(TypedDict):
+    player_id: int
+    name: str | None
+    opponent_id: int
+    opponent_name: str | None
+    venue: Literal["all", "home", "away"]
+    history_available: bool
+    matches: list[OpponentMatch]
+    match_count: int
+    appearance_count: int | None
+    total_points: int | None
+    total_minutes: int | None
+    goals: int | None
+    assists: int | None
+    analyzed_at_utc: str
+    warnings: list[str]
