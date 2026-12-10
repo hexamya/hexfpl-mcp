@@ -8,6 +8,10 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
+from .market import (price_predictions, price_history, transfer_market, player_risks, RiskCategory)
+from .transfer_status import manager_transfer_status
+from .schemas import (PricePredictionsResult, PlayerPriceHistoryResult, TransferMarketResult,
+                      ManagerTransferStatus, PlayerRisksResult)
 from .squad_optimizer import optimize_squad as solve_squad, require_solver, validate_inputs as validate_squad_inputs
 from .optimization import optimize, validate_inputs as validate_optimization_inputs
 from .transfers import evaluate as evaluate_transfers, validate_inputs as validate_transfer_inputs
@@ -290,11 +294,59 @@ def estimate_points(snapshot: ForecastSnapshot, window: int = 5,
     return predict(snapshot, window, min_history)
 
 
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_price_predictions(horizon: int = 0, player_ids: list[int] | None = None,
+                          position: Position | None = None, min_progress_pct: float | None = None,
+                          limit: int = 30) -> PricePredictionsResult:
+    """FPL's published price-change projections, not probabilities. Default horizon 0 is the next future published price deadline (use its UTC timestamp for tonight); horizon 1 is the following deadline. Separate rises/falls; default cutoff absolute 99%, 100% is the threshold, no guarantee. Optional IDs report even below-threshold, locked and unknown players. No third-party model. Up to 100 results per list."""
+    return price_predictions(client.bootstrap(), horizon=horizon, player_ids=player_ids,
+                             position=position, min_progress_pct=min_progress_pct, limit=limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_player_price_history(player_id: int, limit: int = 100) -> PlayerPriceHistoryResult:
+    """Current list price, reported season/event price change, and current-season fixture-history price observations (GBP millions). Not a daily price series or exact overnight change timestamps. Missing observations remain null. Returns latest 1–100 records."""
+    validate_entry(player_id)
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be 1–100")
+    data = client.bootstrap()
+    if not any(p.get("id") == player_id for p in data.get("elements", [])):
+        raise ValueError("Unknown player ID")
+    return price_history(data, player_id, client.player(player_id), limit=limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_transfer_market(limit: int = 10, player_ids: list[int] | None = None,
+                        position: Position | None = None) -> TransferMarketResult:
+    """Rank most bought, most sold, positive and negative net transfers using published FPL event counters, not last 24h. Also return season counts and optional explicit-player rows. Unknown counters excluded from relevant rankings. 1–100 per list."""
+    return transfer_market(client.bootstrap(), player_ids=player_ids, position=position, limit=limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_manager_transfer_status(entry_id: int, transfers_already_made: int | None = None) -> ManagerTransferStatus:
+    """Reconstruct free transfers at the start of the open gameweek from public history under standard 2026/27 rules, checking deadline coverage and reported hits. Handles late entrants, max five, Wildcard/Free Hit retention, and first-deadline unlimited transfers. Exact remaining transfers now are not public; optionally supply confirmed transfers this open GW for conditional ordinary-transfer count and hits. Bank/value are last deadline. No credentials or account writes."""
+    validate_entry(entry_id)
+    return manager_transfer_status(entry_id, client.bootstrap(), client.entry(entry_id),
+                                   client.entry_history(entry_id),
+                                   transfers_already_made=transfers_already_made)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_player_risks(player_ids: list[int] | None = None, position: Position | None = None,
+                     categories: list[RiskCategory] | None = None, limit: int = 30) -> PlayerRisksResult:
+    """Published FPL injury/doubtful/suspension/loan-ineligibility/squad and price-lock flags, news and playing chance. Optional category/position filter and explicit IDs; without category filter explicit IDs include unflagged players. Null or absent risk data does not establish safety. 1–100 results."""
+    return player_risks(client.bootstrap(), player_ids=player_ids, position=position,
+                        categories=categories, limit=limit)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
     get_manager_team, get_manager_history, preview_lineup, analyze_captains,
     evaluate_transfer_scenarios, optimize_starting_xi, optimize_squad,
+    get_price_predictions, get_player_price_history, get_transfer_market,
+    get_manager_transfer_status, get_player_risks,
 )
 
 

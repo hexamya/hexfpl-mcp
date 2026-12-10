@@ -27,6 +27,8 @@ def test_tool_discovery():
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
                     "get_manager_history", "preview_lineup",
+                    "get_price_predictions", "get_player_price_history", "get_transfer_market",
+                    "get_manager_transfer_status", "get_player_risks",
                     "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad", "estimate_points",
                 }
 

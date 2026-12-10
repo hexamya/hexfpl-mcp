@@ -644,3 +644,132 @@ class ForecastResult(TypedDict):
     predictions: list[ForecastPlayer]
     score_candidates: list[ScoredPlayerInput]
     warnings: list[str]
+
+
+# Market intelligence (v0.6)
+class MarketPlayer(TypedDict):
+    player_id: int
+    name: str | None
+    team: str | None
+    position: str | None
+    price_m: float | None
+    ownership_pct: float | None
+
+
+class PricePrediction(MarketPlayer):
+    current_progress_pct: float | None
+    projected_progress_pct: float | None
+    net_transfers_per_hour: float | None
+    locked_until_utc: str | None
+    calibrating: bool | None
+    state: Literal["locked", "unknown", "calibrating", "threshold_reached", "near_threshold", "below_threshold"]
+    direction: Literal["rise", "fall", "flat"] | None
+
+
+class PricePredictionsResult(TypedDict):
+    deadline_utc: str | None
+    projection_offset: int | None
+    horizon: int
+    threshold_pct: float
+    data_status: Literal["available", "unavailable"]
+    players_considered: int
+    rise_count: int
+    fall_count: int
+    locked_count: int
+    unknown_or_calibrating_count: int
+    rises: list[PricePrediction]
+    falls: list[PricePrediction]
+    requested_players: list[PricePrediction]
+    provenance: Provenance
+    warnings: list[str]
+
+
+class PriceObservation(TypedDict):
+    fixture_id: int
+    gameweek: int
+    kickoff_utc: str
+    reported_price_m: float | None
+
+
+class PlayerPriceHistoryResult(TypedDict):
+    player: MarketPlayer
+    season_price_change_m: float | None
+    event_price_change_m: float | None
+    history_status: Literal["available", "empty", "unavailable"]
+    observations: list[PriceObservation]
+    observation_count: int
+    missing_price_count: int
+    excluded_row_count: int
+    truncated: bool
+    provenance: Provenance
+    warnings: list[str]
+
+
+class TransferMarketPlayer(MarketPlayer):
+    transfers_in_event: int | None
+    transfers_out_event: int | None
+    net_transfers_event: int | None
+    transfers_in_season: int | None
+    transfers_out_season: int | None
+
+
+class TransferMarketResult(TypedDict):
+    players_considered: int
+    known_in_count: int
+    known_out_count: int
+    known_net_count: int
+    most_bought: list[TransferMarketPlayer]
+    most_sold: list[TransferMarketPlayer]
+    net_in: list[TransferMarketPlayer]
+    net_out: list[TransferMarketPlayer]
+    requested_players: list[TransferMarketPlayer]
+    provenance: Provenance
+    warnings: list[str]
+
+
+class PlayerRisk(MarketPlayer):
+    status: str | None
+    risk_categories: list[str]
+    matched_categories: list[str]
+    scout_risk_properties: list[str] | None
+    risk_data_complete: bool
+    news: str | None
+    chance_of_playing_next_round_pct: int | None
+    locked_until_utc: str | None
+
+
+class PlayerRisksResult(TypedDict):
+    players_considered: int
+    players_with_complete_risk_data: int
+    matched_count: int
+    players: list[PlayerRisk]
+    truncated: bool
+    provenance: Provenance
+    warnings: list[str]
+
+
+class TransferAllowanceWeek(TypedDict):
+    gameweek: int
+    chip: str | None
+    free_transfers_before: int | None
+    reported_transfers: int
+    reported_hit_points: int
+    free_transfers_next: int
+
+
+class ManagerTransferStatus(TypedDict):
+    entry_id: int
+    open_gameweek: int | None
+    last_locked_gameweek: int | None
+    started_gameweek: int | None
+    status: Literal["unknown", "unlimited_first_deadline", "season_closed", "reconstructed_standard_rules"]
+    free_transfers_at_start: int | None
+    caller_reported_transfers_already_made: int | None
+    remaining_free_transfers_if_normal: int | None
+    hit_points_so_far_if_normal: int | None
+    bank_at_last_deadline_m: float | None
+    team_value_at_last_deadline_m: float | None
+    history_weeks: list[TransferAllowanceWeek]
+    chips_played: list[PlayedChip] | None
+    provenance: Provenance
+    warnings: list[str]

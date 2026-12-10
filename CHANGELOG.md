@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0.dev0 — development
+
+- Five read-only market tools: published price projections, fixture price history, event transfer market, transfer allowance reconstruction and player risks.
+- Structured nullable outputs, coverage and provenance, synthetic unit/contract tests and updated HTTP/stdio/mTLS/container discovery checks.
+- No third-party forecast, private account access, or daily price archive.
+
 ## 0.5.0.dev1 — development
 
 - Local raw archive preparation CLI with pre/post capture references, checked final outcomes, conservative history coverage, JSON/gzip input and SHA-256 input manifest.
