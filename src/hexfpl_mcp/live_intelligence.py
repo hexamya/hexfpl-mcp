@@ -275,6 +275,8 @@ def sample_ownership(data, gw, samples, player_ids=None, limit=30, now=None):
           for i in ids]
     rows.sort(key=lambda r:(-r["effective_ownership_pct"],r["player_id"]))
     return {"gameweek":gw,"sample_entry_ids":[entry for entry,_ in samples],"sample_size":n,
+            "cohort":None,"population_count":n,"data_status":"available","source":"public_selected_entries",
+            "snapshot_generated_at_utc":None,
             "basis":"reported_scoring_multipliers","players":rows[:limit],"truncated":len(rows)>limit,
             "analyzed_at_utc":now.isoformat(),
             "warnings":["This is only the caller-selected sample, not global, Top 10K or elite EO.",
@@ -301,7 +303,8 @@ def sample_risk(entry_id,data,event,payload,samples,live,player_ids=None,limit=3
         i=row["player_id"]
         mult=own.get(i,0)
         # Exact denominator; 3-way sample percentages can be repeating.
-        factor=round(mult-row["effective_ownership_pct"]/100,6)
+        factor=round(mult-sum(next((p["multiplier"] for p in sample["picks"] if p["element"]==i),0)
+                                 for _,sample in samples)/len(samples),6)
         pts=_int(((live_rows.get(i) or {}).get("stats") or {}).get("total_points"))
         rows.append({"player_id":i,"name":row["name"],"manager_multiplier":mult,
                      "sample_eo_pct":row["effective_ownership_pct"],"relative_points_per_player_point":factor,
@@ -310,7 +313,9 @@ def sample_risk(entry_id,data,event,payload,samples,live,player_ids=None,limit=3
         raise ValueError("limit must be 1–100")
     rows.sort(key=lambda r:(-abs(r["relative_points_per_player_point"]),r["player_id"]))
     return {"entry_id":entry_id,"gameweek":gw,"sample_entry_ids":eo["sample_entry_ids"],
-            "sample_size":eo["sample_size"],"players":rows[:limit],"truncated":len(rows)>limit,
+            "sample_size":eo["sample_size"],"cohort":None,"population_count":eo["sample_size"],
+            "data_status":"available","source":"public_selected_entries","snapshot_generated_at_utc":None,
+            "players":rows[:limit],"truncated":len(rows)>limit,
             "analyzed_at_utc":_now(now).isoformat(),
             "warnings":["Relative points per point = manager multiplier minus sample mean multiplier.",
                         "Positive/negative values indicate relative score exposure, not a rank change prediction.",
@@ -347,7 +352,7 @@ def reported_rank(entry_id,data,event,profile,history,now=None):
                         "No upstream generation timestamp or guarantee that profile and player scores are synchronized."]}
 
 
-def safety_score(entry_id,event,history,histogram=None,target_rank=None,current_net=None,now=None):
+def safety_score(entry_id,event,history,histogram=None,target_rank=None,current_net=None,now=None,*,source="caller_supplied"):
     """Calculate an inclusive score line and a strict-above line in a supplied table.
     Never present a caller-attested histogram as a verified live population.
     """
@@ -362,12 +367,12 @@ def safety_score(entry_id,event,history,histogram=None,target_rank=None,current_
     result={"entry_id":entry_id,"gameweek":gw,"target_rank":target,
             "previous_overall_rank":previous_rank,"previous_total_points":previous_total,
             "status":"histogram_required","population_count":None,"snapshot_generated_at_utc":None,
-            "snapshot_basis":None,"threshold_total_points":None,"threshold_net_gameweek_points":None,
+            "snapshot_basis":None,"snapshot_source":source if histogram is not None else None,"threshold_total_points":None,"threshold_net_gameweek_points":None,
             "strictly_above_threshold_net_points":None,"caller_current_net_points":current_net,
             "additional_points_to_threshold":None,"additional_points_to_strictly_above":None,
             "rank_interval_at_threshold":None,
             "warnings":["A matching, current points-distribution snapshot is required; official rank alone cannot determine a safety score.",
-                        "The histogram is caller supplied and unverified. Results apply only to its population and stated scoring basis.",
+                        "The histogram is supplied externally and unverified. Results apply only to its population and stated scoring basis.",
                         "Meeting the threshold does not guarantee target rank because of ties and transfer-count tie-breaks."]}
     if histogram is None:
         return result

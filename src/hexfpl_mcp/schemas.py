@@ -943,6 +943,11 @@ class EffectiveOwnershipResult(TypedDict):
     gameweek: int
     sample_entry_ids: list[int]
     sample_size: int
+    cohort: Literal["overall", "top10k", "elite", "hex"] | None
+    population_count: int | None
+    data_status: Literal["available", "unavailable"]
+    source: Literal["public_selected_entries", "operator_supplied_aggregate"]
+    snapshot_generated_at_utc: str | None
     basis: Literal["reported_scoring_multipliers"]
     players: list[SampleOwnershipPlayer]
     truncated: bool
@@ -965,6 +970,11 @@ class RankRiskResult(TypedDict):
     gameweek: int
     sample_entry_ids: list[int]
     sample_size: int
+    cohort: Literal["overall", "top10k", "elite", "hex"] | None
+    population_count: int | None
+    data_status: Literal["available", "unavailable"]
+    source: Literal["public_selected_entries", "operator_supplied_aggregate"]
+    snapshot_generated_at_utc: str | None
     players: list[RankRiskPlayer]
     truncated: bool
     analyzed_at_utc: str
@@ -1009,6 +1019,7 @@ class SafetyScoreResult(TypedDict):
     population_count: int | None
     snapshot_generated_at_utc: str | None
     snapshot_basis: str | None
+    snapshot_source: Literal["caller_supplied", "operator_supplied_aggregate"] | None
     threshold_total_points: int | None
     threshold_net_gameweek_points: int | None
     strictly_above_threshold_net_points: int | None

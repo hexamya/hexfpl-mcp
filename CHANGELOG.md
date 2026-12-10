@@ -3,7 +3,7 @@
 ## 0.8.0.dev0 — development
 
 - Live manager scores and conditional autosubs, reported rank change, selected-cohort EO and score exposure, caller-supplied rank histogram safety thresholds.
-- Typed contracts, bounded sample requests and synthetic regressions; no global population provider added.
+- Typed contracts, bounded sample requests and synthetic regressions; optional bounded read-only aggregate snapshot adapter (no provider configured).
 
 ## 0.7.0.dev0 — development
 

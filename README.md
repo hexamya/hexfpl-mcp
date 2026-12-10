@@ -133,11 +133,11 @@ All five are read-only and use existing public endpoint/cache boundaries. No new
 
 - `get_manager_live_status`: live gross/net points, reported vs conditional autosubs, captain fallback and chip multipliers. Bonus is already included by FPL. No partial sums for unknown scoring players.
 - `get_live_rank`: FPL's reported current rank and previous gameweek change; no independently calculated global post-autosub rank.
-- `get_effective_ownership`: exact EO of 1–4 explicitly selected public entries using reported scoring multipliers, not a global/Top10K sample.
-- `analyze_manager_rank_risk`: relative points exposure against 1–3 selected rivals, not estimated rank movement.
-- `get_safety_score`: conditional target-rank points threshold from a supplied same-gameweek population histogram (15-minute freshness bound); absent histogram returns unavailable, with previous rank context.
+- `get_effective_ownership`: exact EO of 1–4 explicitly selected public entries, or a fresh operator-provisioned aggregate cohort. Never extrapolates sample EO.
+- `analyze_manager_rank_risk`: relative points exposure against 1–3 selected rivals or a configured aggregate cohort, not estimated rank movement.
+- `get_safety_score`: conditional target-rank points threshold from a supplied or configured same-gameweek population histogram (15-minute freshness bound); absent histogram returns unavailable, with previous rank context.
 
-Population integration remains optional future work: use authorized aggregate snapshots with explicit season, gameweek, generation timestamp, scoring basis and coverage. No direct third-party access or bot database access is added. See [FPL FAQ](https://fantasy.premierleague.com/help/faqs) and [2026/27 updates](https://fantasy.premierleague.com/help/new).
+Optional operator-provisioned aggregate cohort and rank files are supported through a bounded read-only adapter; see [aggregate contract](docs/live-aggregate.md). No source is configured automatically, and no direct third-party access or bot database access is added. See [FPL FAQ](https://fantasy.premierleague.com/help/faqs) and [2026/27 updates](https://fantasy.premierleague.com/help/new).
 
 ## Tools
 

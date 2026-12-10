@@ -116,3 +116,58 @@ def test_event_rejects_unlocked():
     assert resolve_event(d,now=NOW)==e
     e["deadline_time"]=(NOW+timedelta(hours=1)).isoformat()
     with pytest.raises(ValueError): resolve_event(d,now=NOW)
+
+
+def test_optional_aggregate_reader(tmp_path,monkeypatch):
+    import json
+    from hexfpl_mcp.aggregate_live import aggregate_ownership, aggregate_risk, configured_histogram
+    d,e,p,l,f=fixture()
+    monkeypatch.setenv("HEXFPL_LIVE_SNAPSHOT_DIR",str(tmp_path))
+    assert aggregate_ownership(d,GW,"top10k",now=NOW)["data_status"]=="unavailable"
+    payload={"season":"2026/27","gameweek":GW,"cohort":"top10k","basis":"reported_scoring_multipliers",
+             "generated_at_utc":NOW.isoformat(),"population_count":2,
+             "players":[{"player_id":i,"owned":2,"zero_multiplier":0 if i<=11 else 2,
+                         "multiplier_sum":4 if i==5 else 2 if i<=11 else 0,
+                         "captain_multiplier":2 if i==5 else 0} for i in range(1,16)]}
+    path=tmp_path/f"gw-{GW:02d}-top10k.json"
+    path.write_text(json.dumps(payload))
+    r=checked(EffectiveOwnershipResult,aggregate_ownership(d,GW,"top10k",now=NOW,internal_full=True))
+    assert r["data_status"]=="available" and r["population_count"]==2
+    assert r["players"][0]["effective_ownership_pct"]==200 and r["sample_entry_ids"]==[]
+    risk=checked(RankRiskResult,aggregate_risk(42,d,e,p,r,l,now=NOW))
+    assert all(x["relative_points_per_player_point"]==0 for x in risk["players"])
+    payload["players"][0]["owned"]=1
+    path.write_text(json.dumps(payload))
+    assert aggregate_ownership(d,GW,"top10k",now=NOW)["data_status"]=="unavailable"
+    payload["players"][0]["owned"]=2
+    payload["generated_at_utc"]=(NOW-timedelta(minutes=16)).isoformat()
+    path.write_text(json.dumps(payload))
+    assert aggregate_ownership(d,GW,"top10k",now=NOW)["data_status"]=="unavailable"
+    ranks=tmp_path/f"gw-{GW:02d}-ranks.json"
+    ranks.write_text(json.dumps({"season":"2026/27","gameweek":GW,"generated_at_utc":NOW.isoformat(),
+                    "basis":"reported_overall","counts":[{"total_points":900,"managers":300}]}))
+    assert configured_histogram(GW)["counts"][0]["managers"]==300
+    assert "season" not in configured_histogram(GW)
+
+def test_live_tool_wrappers(monkeypatch):
+    from hexfpl_mcp import server
+    from hexfpl_mcp import live_intelligence as li
+    from hexfpl_mcp import aggregate_live as al
+    d,e,p,l,f=fixture()
+    monkeypatch.setattr(li,"_now",lambda now=None:NOW)
+    monkeypatch.delenv("HEXFPL_LIVE_SNAPSHOT_DIR",raising=False)
+    class Fake:
+        def bootstrap(self): return d
+        def entry_picks(self,entry_id,gw): return p
+        def fixtures(self): return f
+        def live(self,gw): return l
+        def entry(self,i): return {"id":i,"current_event":GW,"summary_overall_rank":200}
+        def entry_history(self,i): return {"current":[{"event":GW-1,"overall_rank":250,"total_points":860}]}
+    monkeypatch.setattr(server,"client",Fake())
+    checked(ManagerLiveResult,server.get_manager_live_status(42))
+    checked(EffectiveOwnershipResult,server.get_effective_ownership([42]))
+    assert server.get_effective_ownership(cohort="top10k")["data_status"]=="unavailable"
+    checked(LiveRankResult,server.get_live_rank(42))
+    checked(SafetyScoreResult,server.get_safety_score(42))
+    checked(RankRiskResult,server.analyze_manager_rank_risk(42,[43]))
+    assert server.analyze_manager_rank_risk(42,cohort="elite")["data_status"]=="unavailable"
