@@ -1,4 +1,5 @@
 """Fixture intelligence using published FPL ratings, not predicted outcomes."""
+from datetime import datetime, timezone
 from typing import Literal
 
 from .analytics import _club_ids
@@ -65,6 +66,33 @@ def fixture_list(data, fixtures, start_gameweek, n=1, clubs=None):
               if f.get("event") in range(start_gameweek, start_gameweek + n)
               and (selected is None or selected.intersection((f["team_h"], f["team_a"])))]
     return [_fixture_card(f, teams) for f in sorted(result, key=_sort_key)]
+
+
+def chronological_fixture_list(data, fixtures, club_id, *, now=None):
+    """Earliest published future kickoff(s), never infer unassigned/TBC dates."""
+    now = datetime.now(timezone.utc) if now is None else now
+    teams = {t["id"]: t["short_name"] for t in data["teams"]}
+    pending, uncertain = [], 0
+    for f in _unique(fixtures):
+        if club_id not in (f["team_h"], f["team_a"]):
+            continue
+        if f.get("finished") is True or f.get("started") is True or f.get("finished_provisional") is True:
+            continue
+        kickoff = timestamp(f.get("kickoff_time"))
+        if kickoff is None or kickoff < now or f.get("started") is not False:
+            uncertain += 1
+            continue
+        pending.append((kickoff, f))
+    warnings = []
+    if uncertain:
+        warnings.append("Some unfinished fixtures have unknown kickoff or status; earliest published future match may not be the actual next match.")
+    if not pending:
+        return [], "kickoff_unknown" if uncertain else "no_upcoming_fixture", warnings
+    first = min(k for k, _ in pending)
+    rows = [_fixture_card(f, teams) for k, f in sorted(pending, key=lambda x: (x[0], x[1]["id"])) if k == first]
+    if any(f["gameweek"] is None for f in rows):
+        warnings.append("Earliest published match has no assigned FPL gameweek.")
+    return rows, "partial_schedule" if uncertain else "available", warnings
 
 
 def _team_fixture(f, club_id, teams):

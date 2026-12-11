@@ -12,8 +12,12 @@ def test_tool_discovery():
         )
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
-                await session.initialize()
+                initialized = await session.initialize()
+                assert initialized.instructions.startswith("Current-season FPL facts require successful HexFPL tool results")
+                assert "Preserve user entities" in initialized.instructions[:512]
                 response = await session.list_tools()
+                fixture = next(t for t in response.tools if t.name == "get_next_fixture")
+                assert "mode" in fixture.inputSchema["properties"]
                 assert all(tool.outputSchema and tool.outputSchema["type"] == "object"
                            and tool.outputSchema.get("properties") for tool in response.tools)
                 schemas = {t.name: t.outputSchema for t in response.tools}
