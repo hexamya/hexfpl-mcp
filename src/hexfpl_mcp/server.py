@@ -1,6 +1,9 @@
+from typing import Literal
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from .native import register_native
+from .season_statistics import club_stats, player_stats as advanced_player_stats, rank_players
+from .schemas import ClubStatisticsResult, AdvancedPlayerStatisticsResult, PlayerMetricRanking
 from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonResult,
                       FixtureCard, FixtureOutlookResult, LivePoint, ManagerProfile,
                       ManagerTeam, ManagerHistory, LineupResult, AccountStatus,
@@ -578,6 +581,37 @@ def optimize_multiweek_transfers(squad: list[int], gameweeks: list[int],
                               transfers_already_made,max_moves,limit,shortlist_per_position)
 
 
+@mcp.tool(annotations=PUBLIC_READ)
+def get_club_stats(club_ids: list[int] | None = None, venue: Literal["all","home","away"] = "all",
+                   sort_by: str = "match_points", order: SortOrder = "desc") -> ClubStatisticsResult:
+    """Rank current clubs using checked fixture results and optional authorized season statistics. Metrics: played, wins, draws, losses, goals_for, goals_against, goal_difference, match_points, clean_sheets, xg, xga, xa, xgot, shots, shots_on_target, box_touches, key_passes, corners, penalties_won, possession_pct, pass_accuracy_pct, tackles_won, interceptions, clearances, blocks, duels_won, dribbles, passes, yellow_cards, red_cards. Advanced fields null unless configured, fresh and aligned. Home/away only supports fixture-derived totals."""
+    return club_stats(client.bootstrap(), client.fixtures(), club_ids, venue, sort_by, order)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def compare_clubs(club_ids: list[int], venue: Literal["all","home","away"] = "all",
+                  sort_by: str = "match_points", order: SortOrder = "desc") -> ClubStatisticsResult:
+    """Compare 2–20 current clubs using identical season scope, checked results and optional advanced metrics. Missing metrics are unknown, not zero."""
+    if not 2 <= len(club_ids) <= 20:
+        raise ValueError("Supply 2–20 distinct club IDs")
+    return club_stats(client.bootstrap(), client.fixtures(), club_ids, venue, sort_by, order)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_advanced_player_stats(player_ids: list[int]) -> AdvancedPlayerStatisticsResult:
+    """Retrieve season statistics for 1–100 known player IDs. Includes public FPL data and optional authorized shots, xGOT, box touches, key passes, dribbles, duels, defensive and goalkeeper statistics. Missing advanced source fields are null; per-player fetch time and coverage are explicit."""
+    return advanced_player_stats(client.bootstrap(), player_ids)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def rank_players_by_metric(metric: str, position: Position | None = None,
+                           club_ids: list[int] | None = None, min_minutes: int = 0,
+                           per_90: bool = False, order: SortOrder = "desc",
+                           limit: int = 50, offset: int = 0) -> PlayerMetricRanking:
+    """Rank players by season totals or per 90. Metrics: minutes, starts, points, goals, assists, xg, xa, xgi, xgc, clean_sheets, defensive_contributions, tackles, recoveries, saves, bonus, bps, yellow_cards, red_cards, shots, shots_on_target, xgot, box_touches, key_passes, through_balls, dribbles, passes, tackles_won, interceptions, clearances, blocks, duels_won, aerial_duels_won, ground_duels_won, fouls_won, fouls_committed, offsides, xgot_conceded, headed_goals. Optional advanced metrics require a fresh authorized snapshot. Unknown values excluded with explicit coverage. Filter position/clubs/minutes and paginate."""
+    return rank_players(client.bootstrap(), metric, position, club_ids, min_minutes, per_90, order, limit, offset)
+
+
 PUBLIC_TOOLS = (
     search_players, get_gameweek, get_player_stats, compare_players, get_fixtures,
     get_fixture_outlook, get_live_points, find_differentials, get_manager_profile,
@@ -591,6 +625,7 @@ PUBLIC_TOOLS = (
     compare_managers, analyze_transfer_performance,
     get_player_career, get_player_opponent_history,
     optimize_multiweek_lineup, optimize_multiweek_transfers,
+    get_club_stats, compare_clubs, get_advanced_player_stats, rank_players_by_metric,
 )
 
 
