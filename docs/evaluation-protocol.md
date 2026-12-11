@@ -52,3 +52,9 @@ reproducible pipeline. No real-world accuracy or improvement is claimed.
 - Public release of research results: not yet ready.
 
 A local archive adapter is implemented; see [dataset preparation](dataset-preparation.md). Real dataset acquisition and normalization remain unverified.
+
+## Independent reliability gate
+
+The 252-case alias suite measures curated registry coverage, not end-to-end model accuracy. The separate examples/identity-holdout.json is hand-authored with changed IDs, clubs, chronology, negative/ambiguous names, and a transfer with missing evidence. It is a public regression set, not a blind holdout. Freeze a separate unseen set for actual release evaluation. CI runs the deterministic tests without paid API usage.
+
+The opt-in model runner advertises the 50 real public HTTP tool schemas and production instructions, but synthetic dispatch only implements seven named tools. Other calls return fixture_not_supported; this is a routing experiment, not complete tool behavior coverage or ChatGPT certification. The dry run makes no network request. Run with --bundle examples/identity-holdout.json --limit 11; --run and --model plus an API key are needed for actual model calls. Score faithful arguments and correct status/identity on the same invocation; explicitly listed alternatives are allowed. A final answer is not credited without independent human review. Review JSON is a list of {id, answer_sha256, reviewer, entity_claims, evidence_claims, uncertainty}; each label must be boolean and the digest must match the saved answer. Use --report report.json --review review.json --output reviewed.json without --run. No review means no end-to-end pass. Report selected denominator, attempted and reviewed counts separately. Test actual hosted ChatGPT with consented synthetic data and separate human evaluation before release.

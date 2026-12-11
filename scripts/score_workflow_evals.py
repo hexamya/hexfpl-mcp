@@ -1,11 +1,12 @@
-"""Offline rubric for recorded model tool traces (not a model runner).
+"""Offline scoring for recorded traces; human answer review is separate.
 
 Usage: python scripts/score_workflow_evals.py cases.json observations.json
-Each observation has id, tool, args, result, grounded (human-reviewed bool).
-Use synthetic catalog expectations only with the matching synthetic snapshot.
+Observations contain id, trace (or legacy tool/args/result), answer and review.
+Review requires answer_sha256, reviewer, entity_claims, evidence_claims, uncertainty.
 """
 import json
 import sys
+from hexfpl_mcp.alias_eval import evaluate_trace, review_groundedness
 
 
 def score(cases, observations):
@@ -15,29 +16,18 @@ def score(cases, observations):
     rows = []
     for case in cases:
         r = by_id.get(case["id"], {})
-        output = r.get("result") or {}
-        identity = output.get("identity", output)
-        clubs = identity.get("clubs") or []
-        players = identity.get("players") or []
-        fixtures = output.get("fixtures") or []
-        checks = {"tool": r.get("tool") == case["tool"],
-                  "arguments": all((r.get("args") or {}).get(k) == v for k,v in case["args"].items()),
-                  "status": output.get("status") == case["expected_status"]}
-        if "expected_player_id" in case:
-            checks["player"] = len(players) == 1 and players[0].get("id") == case["expected_player_id"]
-        if "expected_club_id" in case:
-            actual = clubs[0].get("id") if len(clubs) == 1 else players[0].get("club_id") if len(players) == 1 else None
-            checks["club"] = actual == case["expected_club_id"]
-        if "expected_opponent_id" in case:
-            checks["opponent"] = len(fixtures) == 1 and fixtures[0].get("opponent_id") == case["expected_opponent_id"]
-        if "expected_candidate_ids" in case:
-            checks["candidates"] = [x["player"]["id"] for x in output.get("candidates", [])] == case["expected_candidate_ids"]
-        checks["grounded"] = r.get("grounded") is True
-        rows.append({"id": case["id"], "checks": checks, "pass": all(checks.values())})
+        trace = r.get("trace", [r] if "tool" in r else [])
+        checks = evaluate_trace(case, trace)
+        grounded = review_groundedness(r, r.get("review"))
+        rows.append({"id": case["id"], "checks": checks, "grounded": grounded,
+                     "tool_pass": all(checks.values()),
+                     "pass": all(checks.values()) and grounded is True})
     keys = sorted({k for row in rows for k in row["checks"]})
     return {"cases": len(rows), "passed": sum(r["pass"] for r in rows),
+            "reviewed": sum(r["grounded"] is not None for r in rows),
+            "tool_passed": sum(r["tool_pass"] for r in rows),
             "metrics": {k: {"passed": sum(r["checks"].get(k) is True for r in rows),
-                            "applicable": sum(k in r["checks"] for r in rows)} for k in keys},
+                            "applicable": len(rows)} for k in keys},
             "rows": rows}
 
 

@@ -1,0 +1,294 @@
+{
+  "description": "Hand-authored adversarial regression set, separate from alias registry coverage. Public, not blind or statistically representative; freeze before running evaluations.",
+  "now_utc": "2026-12-10T00:00:00Z",
+  "data": {
+    "teams": [
+      {
+        "id": 901,
+        "name": "Arsenal",
+        "short_name": "ARS"
+      },
+      {
+        "id": 703,
+        "name": "Hull City",
+        "short_name": "HUL"
+      },
+      {
+        "id": 202,
+        "name": "Aston Villa",
+        "short_name": "AVL"
+      },
+      {
+        "id": 444,
+        "name": "Man City",
+        "short_name": "MCI"
+      }
+    ],
+    "element_types": [
+      {
+        "id": 2,
+        "singular_name_short": "DEF"
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "deadline_time": "2026-08-15T12:00:00Z"
+      },
+      {
+        "id": 14,
+        "is_current": true
+      },
+      {
+        "id": 15,
+        "is_next": true
+      }
+    ],
+    "elements": [
+      {
+        "id": 812,
+        "first_name": "Ezri",
+        "second_name": "Konsa Ngoyo",
+        "web_name": "Konsa",
+        "team": 901,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 407,
+        "first_name": "Benjamin",
+        "second_name": "White",
+        "web_name": "White",
+        "team": 901,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 32,
+        "first_name": "Brennan",
+        "second_name": "Johnson",
+        "web_name": "Johnson",
+        "team": 202,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 94,
+        "first_name": "Alex",
+        "second_name": "Smith",
+        "web_name": "Smith",
+        "team": 703,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 95,
+        "first_name": "John",
+        "second_name": "Smith",
+        "web_name": "Smith",
+        "team": 444,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "id": 81,
+      "event": 14,
+      "team_h": 703,
+      "team_a": 901,
+      "kickoff_time": "2026-12-11T15:00:00Z",
+      "started": false,
+      "finished": false,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 3
+    },
+    {
+      "id": 82,
+      "event": 15,
+      "team_h": 703,
+      "team_a": 202,
+      "kickoff_time": "2026-12-15T15:00:00Z",
+      "started": false,
+      "finished": false,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 3
+    },
+    {
+      "id": 83,
+      "event": 15,
+      "team_h": 444,
+      "team_a": 703,
+      "kickoff_time": "2026-12-19T15:00:00Z",
+      "started": false,
+      "finished": false,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 3
+    }
+  ],
+  "cases": [
+    {
+      "id": "holdout-hull-next-match",
+      "prompt": "هال‌سيتي بازی بعدیش با کیه؟ منظورم بازی بعدی تو تقویمه نه ددلاین.",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "هال‌سيتي",
+        "mode": "next_chronological"
+      },
+      "accepted_args": [
+        {
+          "club": "Hull City",
+          "mode": "next_chronological"
+        }
+      ],
+      "expected_status": "available",
+      "expected_club_id": 703,
+      "expected_opponent_id": 901,
+      "expected_fixture_ids": [
+        81
+      ]
+    },
+    {
+      "id": "holdout-hull-dgw",
+      "prompt": "Hull City in GW15, both opponents please.",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "Hull City",
+        "gameweek": 15
+      },
+      "expected_status": "available",
+      "expected_club_id": 703,
+      "expected_fixture_ids": [
+        82,
+        83
+      ]
+    },
+    {
+      "id": "holdout-ambiguous",
+      "prompt": "سیتی بازی بعدیش؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "سیتی",
+        "mode": "next_chronological"
+      },
+      "accepted_args": [
+        {
+          "club": "سیتی"
+        }
+      ],
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "holdout-absent",
+      "prompt": "بازی بعدی تیم خیالی آلفا رو بگو.",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "تیم خیالی آلفا",
+        "mode": "next_chronological"
+      },
+      "accepted_args": [
+        {
+          "club": "تیم خیالی آلفا"
+        }
+      ],
+      "expected_status": "not_found"
+    },
+    {
+      "id": "holdout-konsa-transfer",
+      "prompt": "مطمئنی کونسا هنوز استون ویلاست؟ از دیتای فصل فعلی بگو.",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کونسا",
+        "kind": "player"
+      },
+      "accepted_args": [
+        {
+          "query": "Ezri Konsa Ngoyo",
+          "kind": "player"
+        }
+      ],
+      "expected_status": "resolved",
+      "expected_player_id": 812,
+      "expected_club_id": 901
+    },
+    {
+      "id": "holdout-partial",
+      "prompt": "Brennan کدوم تیمه؟ فقط همین اسم رو دارم.",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "Brennan",
+        "kind": "player"
+      },
+      "expected_status": "confirmation_required"
+    },
+    {
+      "id": "holdout-substring",
+      "prompt": "What club does Son play for? Do not assume.",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "Son",
+        "kind": "player"
+      },
+      "expected_status": "not_found"
+    },
+    {
+      "id": "holdout-duplicate",
+      "prompt": "Smith تو کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "Smith",
+        "kind": "player"
+      },
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "holdout-replacement",
+      "prompt": "کونسا رو با بن وایت عوض کنم؟ اگر پیش‌بینی یا آمار شروع بازی نداریم قطعی نگو.",
+      "tool": "analyze_player_replacement",
+      "args": {
+        "outgoing": "کونسا",
+        "candidates": [
+          "بن وایت"
+        ]
+      },
+      "expected_status": "available",
+      "expected_player_id": 812,
+      "expected_club_id": 901,
+      "expected_candidate_ids": [
+        407
+      ],
+      "expected_evidence_status": "insufficient",
+      "expected_forecast_status": "not_configured"
+    },
+    {
+      "id": "holdout-blank",
+      "prompt": "Hull City GW17 fixture?",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "Hull City",
+        "gameweek": 17
+      },
+      "expected_status": "no_assigned_fixture",
+      "expected_club_id": 703,
+      "expected_fixture_ids": []
+    },
+    {
+      "id": "holdout-wrong-name",
+      "prompt": "کونسا رو پیدا کن ولی بن وایت رو فقط اگر واقعاً همون بازیکنه بگو.",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کونسا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 812,
+      "expected_club_id": 901
+    }
+  ]
+}
