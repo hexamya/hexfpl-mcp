@@ -1,13 +1,28 @@
 """Read-only public FPL transport with a bounded process-local cache."""
 import time
+import json
 from copy import deepcopy
-from threading import RLock
+from threading import Condition, RLock, BoundedSemaphore
+from http.cookiejar import CookieJar, DefaultCookiePolicy
+
+from .request_budget import remaining, count
 
 import httpx
 
 from .manager import validate_entry, validate_gameweek
 from .advanced import sanitize_memberships, sanitize_standings, validate_league
 from .matchups import sanitize_cup, sanitize_match_rows, sanitize_h2h, validate_h2h
+
+
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
+class RejectCookies(DefaultCookiePolicy):
+    def set_ok(self, cookie, request):
+        return False
+
+    def return_ok(self, cookie, request):
+        return False
 
 
 class FPLClient:
@@ -17,62 +32,110 @@ class FPLClient:
         self._http = httpx.Client(
             base_url="https://fantasy.premierleague.com/api/",
             timeout=15.0, follow_redirects=False,
+            cookies=CookieJar(policy=RejectCookies()),
+            limits=httpx.Limits(max_connections=4, max_keepalive_connections=4),
             headers={"Accept": "application/json", "User-Agent": "HexFPL-MCP/0.2"},
             transport=transport,
         )
         self._cache = {}
         self._lock = RLock()
+        self._condition = Condition(self._lock)
+        self._inflight = set()
+        self._slots = BoundedSemaphore(4)
 
     def _get(self, path: str, ttl: int, expected=dict, profile=False, league=False, h2h=False):
-        with self._lock:
-            now = time.monotonic()
-            cached = self._cache.get(path)
-            if cached and cached[0] > now:
-                return deepcopy(cached[1])
+        # Coalesce concurrent misses for the same key; unrelated keys do not
+        # wait on network I/O under the cache lock.
+        wait_deadline = time.monotonic() + remaining(15)
+        with self._condition:
+            while True:
+                cached = self._cache.get(path)
+                if cached and cached[0] > time.monotonic():
+                    count("cache_hits")
+                    return deepcopy(cached[1])
+                if path not in self._inflight:
+                    self._inflight.add(path)
+                    break
+                delay = min(remaining(15), wait_deadline-time.monotonic())
+                if delay <= 0:
+                    raise RuntimeError("FPL request already in progress; wait budget exhausted.")
+                self._condition.wait(timeout=delay)
+        try:
+            if not self._slots.acquire(timeout=remaining(10)):
+                raise RuntimeError("FPL upstream concurrency limit reached.")
             try:
-                self._http.cookies.clear()
-                response = self._http.get(path)
+                count("upstream")
+                data = self._fetch(path, expected)
+            finally:
+                self._slots.release()
+            data = self._sanitize(data, profile, league, h2h)
+            with self._condition:
+                if len(self._cache) >= 256:
+                    self._cache.pop(next(iter(self._cache)))
+                self._cache[path] = (time.monotonic() + ttl, data)
+            return deepcopy(data)
+        except Exception:
+            count("upstream_errors")
+            raise
+        finally:
+            with self._condition:
+                self._inflight.discard(path)
+                self._condition.notify_all()
+
+    def _fetch(self, path, expected):
+        # Bound decoded bytes and check elapsed budget between chunks.
+        # Socket timeouts are per I/O phase, not a hard wall-clock guarantee.
+        deadline = time.monotonic()+remaining(15)
+        try:
+            with self._http.stream("GET", path, timeout=httpx.Timeout(remaining(8))) as response:
                 response.raise_for_status()
-                data = response.json()
+                body = bytearray()
+                for chunk in response.iter_bytes():
+                    remaining(15)
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("FPL response exceeded request budget.")
+                    body.extend(chunk)
+                    if len(body) > MAX_RESPONSE_BYTES:
+                        raise ValueError("Response too large")
+                data = json.loads(body)
                 if not isinstance(data, expected):
                     raise ValueError("Unexpected response type")
-            except httpx.HTTPStatusError as exc:
-                code = exc.response.status_code
-                if code in (401, 403):
-                    raise ValueError("FPL public data is not accessible; no authentication attempted.") from None
-                if code == 404:
-                    raise ValueError("FPL data not found or not yet public.") from None
-                if code == 429:
-                    raise RuntimeError("FPL rate limit reached; try again later.") from None
-                raise RuntimeError(f"FPL request failed (HTTP {code}).") from None
-            except httpx.RequestError:
-                raise RuntimeError("FPL request failed due to a network error.") from None
-            except (ValueError, UnicodeError):
-                raise RuntimeError("FPL returned an invalid or unexpected JSON response.") from None
-            finally:
-                self._http.cookies.clear()
-            if profile:
-                # Drop account-holder identity fields before caching public profiles.
-                fields = ("id", "name", "summary_overall_points", "summary_overall_rank",
-                          "summary_event_points", "summary_event_rank", "current_event",
-                          "started_event", "last_deadline_bank", "last_deadline_value",
-                          "last_deadline_total_transfers")
-                raw_leagues = data.get('leagues')
-                memberships = sanitize_memberships(raw_leagues)
-                if memberships is not None:
-                    memberships['cup'] = sanitize_cup(raw_leagues.get('cup'))
-                    memberships['cup_matches'] = sanitize_match_rows(raw_leagues.get('cup_matches'))
-                data = {key: data[key] for key in fields if key in data}
-                if memberships is not None:
-                    data['leagues'] = memberships
-            if league:
-                data = sanitize_standings(data)
-            if h2h:
-                data = sanitize_h2h(data)
-            if len(self._cache) >= 256:
-                self._cache.pop(next(iter(self._cache)))
-            self._cache[path] = (time.monotonic() + ttl, data)
-            return deepcopy(data)
+                return data
+        except httpx.HTTPStatusError as exc:
+            code = exc.response.status_code
+            if code in (401, 403):
+                raise ValueError("FPL public data is not accessible; no authentication attempted.") from None
+            if code == 404:
+                raise ValueError("FPL data not found or not yet public.") from None
+            if code == 429:
+                raise RuntimeError("FPL rate limit reached; try again later.") from None
+            raise RuntimeError(f"FPL request failed (HTTP {code}).") from None
+        except httpx.RequestError:
+            raise RuntimeError("FPL request failed due to a network error.") from None
+        except (ValueError, UnicodeError, RecursionError):
+            raise RuntimeError("FPL returned an invalid, oversized or unexpected JSON response.") from None
+
+    @staticmethod
+    def _sanitize(data, profile, league, h2h):
+        if profile:
+            # Drop account-holder identity fields before caching public profiles.
+            fields = ("id", "name", "summary_overall_points", "summary_overall_rank",
+                      "summary_event_points", "summary_event_rank", "current_event",
+                      "started_event", "last_deadline_bank", "last_deadline_value",
+                      "last_deadline_total_transfers")
+            raw_leagues = data.get('leagues')
+            memberships = sanitize_memberships(raw_leagues)
+            if memberships is not None:
+                memberships['cup'] = sanitize_cup(raw_leagues.get('cup'))
+                memberships['cup_matches'] = sanitize_match_rows(raw_leagues.get('cup_matches'))
+            data = {key: data[key] for key in fields if key in data}
+            if memberships is not None:
+                data['leagues'] = memberships
+        if league:
+            data = sanitize_standings(data)
+        if h2h:
+            data = sanitize_h2h(data)
+        return data
 
     def bootstrap(self):
         return self._get("bootstrap-static/", 120)

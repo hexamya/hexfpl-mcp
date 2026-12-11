@@ -1,6 +1,8 @@
 """Read-only ChatGPT MCP ingress behind a mutually authenticated TLS proxy."""
 
 import os
+import asyncio
+import httpx
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -104,6 +106,46 @@ def create_chatgpt_server(hostname: str, *, live_data: bool = False) -> FastMCP:
     return server
 
 
+async def protocol_preflight(hostname, *, live_data=False):
+    """Local in-process protocol probe; no socket, certificate bypass or upstream call."""
+    server = create_chatgpt_server(hostname, live_data=live_data)
+    app = server.streamable_http_app()
+    expected = {"estimate_points"} | ({t.__name__ for t in PUBLIC_TOOLS} if live_data else set())
+    from .private_predictions import configured_provider
+    if live_data and configured_provider() is not None:
+        expected.add("get_hexfpl_predictions")
+    async with server.session_manager.run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url=f"https://{hostname}",
+                                     headers={"Accept": "application/json, text/event-stream"}) as http:
+            async def rpc(method, params, rid):
+                response = await http.post("/mcp", json={"jsonrpc": "2.0", "id": rid,
+                                             "method": method, "params": params})
+                response.raise_for_status()
+                message = response.json()
+                if message.get("id") != rid or "result" not in message or "error" in message:
+                    raise RuntimeError("MCP protocol preflight failed")
+                return message["result"]
+            init = await rpc("initialize", {"protocolVersion": "2025-03-26",
+                         "capabilities": {}, "clientInfo": {"name": "local-preflight", "version": "1"}}, 1)
+            if not init.get("protocolVersion"):
+                raise RuntimeError("MCP initialize failed")
+            http.headers["MCP-Protocol-Version"] = init["protocolVersion"]
+            response = await http.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+            response.raise_for_status()
+            listed = await rpc("tools/list", {}, 2)
+            tools = listed["tools"]
+            if ({t["name"] for t in tools} != expected or
+                    not all(t.get("annotations", {}).get("readOnlyHint") is True
+                            and t.get("outputSchema") for t in tools)):
+                raise RuntimeError("MCP tool catalog preflight failed")
+            # Deliberately invalid inputs: validation must reject without network.
+            invalid = await rpc("tools/call", {"name": "estimate_points", "arguments": {}}, 3)
+            if invalid.get("isError") is not True:
+                raise RuntimeError("MCP input validation preflight failed")
+    return len(expected)
+
+
 def main():
     hostname = os.environ["HEXFPL_PUBLIC_HOST"]
     live_data = os.environ.get("HEXFPL_ENABLE_LIVE_DATA") == "1"
@@ -115,6 +157,9 @@ def main():
     socket = Path(os.environ["HEXFPL_MTLS_SOCKET"])
     if not socket.is_absolute():
         raise ValueError("Expected an absolute Unix socket path")
+    # Fail before listening if the exact hosted tool registration cannot
+    # initialize and serve protocol requests. The external 403 probe stays intact.
+    asyncio.run(asyncio.wait_for(protocol_preflight(hostname, live_data=live_data), timeout=20))
     server = create_chatgpt_server(hostname, live_data=live_data)
     try:
         uvicorn.run(
