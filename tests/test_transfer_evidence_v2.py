@@ -97,3 +97,36 @@ def test_automatic_excludes_unavailable_and_respects_known_budget():
     r = replacement(Client(), d, "Hold", n=2, horizon=2, bank_m=0, selling_price_m=5)
     assert r["eligible_count"] == 61
     assert all(p["player"]["id"] not in (2,3) for p in r["candidates"])
+
+
+def test_incomplete_fixture_inventory_cannot_be_complete():
+    class MissingFuture(Client):
+        def fixtures(self):
+            return super().fixtures()[:2]
+    r = replacement(MissingFuture(), catalog(), "Hold", ["P64"], n=2, horizon=2,
+                    forecast_provider=Forecast({1:[3,4],64:[8,9]}))
+    assert r["outgoing"]["recent_status"] == "available"
+    assert r["forecast_status"] == "available"
+    assert r["outgoing"]["schedule"]["fixture_count"] == 0
+    assert r["evidence_status"] == "partial"
+    assert any("inventory is incomplete" in w for w in r["warnings"])
+
+
+def test_confirmed_blank_with_full_inventory_can_be_complete():
+    class FullInventory(Client):
+        def fixtures(self):
+            base = super().fixtures()[:2]
+            # Make the two completed matches distinct ordered club pairs.
+            base[1]["team_a"] = 3
+            def fixture(fid, home, away):
+                return dict(match(fid, 18, "2026-12-29T15:00:00Z"),
+                            team_h=home, team_a=away,
+                            team_h_difficulty=3, team_a_difficulty=3)
+            return base + [fixture(4,1,2),fixture(5,1,3),
+                           fixture(6,3,1),fixture(7,3,2)]
+    r = replacement(FullInventory(), catalog(), "Hold", ["P64"], n=2, horizon=2,
+                    forecast_provider=Forecast({1:[0,0],64:[0,0]}))
+    assert r["outgoing"]["schedule"]["blank_gameweeks"] == [15,16]
+    assert r["outgoing"]["recent_status"] == "available"
+    assert r["evidence_status"] == "complete"
+    assert not any("inventory is incomplete" in w for w in r["warnings"])

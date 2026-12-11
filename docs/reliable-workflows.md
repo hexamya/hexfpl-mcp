@@ -11,3 +11,5 @@ The initial six cases in examples/workflow-evals.json use the synthetic catalog 
     python scripts/score_workflow_evals.py examples/workflow-evals.json observations.json
 
 The scorer accepts a recorded trace and checks matching arguments and expected identity/status on the same invocation. Explicitly authored alternatives are supported; unlisted equivalent paths can still fail. Supply the answer and a separate review object with reviewer, answer_sha256, entity_claims, evidence_claims and uncertainty (booleans for the three labels). The opt-in model runner and review workflow are documented in evaluation-protocol.md. No measured ChatGPT quality score is included; run a separate hosted-client evaluation before release. Never put real user conversations or private IDs into public fixtures.
+
+Transfer evidence cannot be marked complete unless the published fixture inventory covers every ordered home/away club pair exactly once. Missing inventory downgrades evidence; a blank can be supported by a complete published inventory without unassigned fixtures. This is coverage validation, not a guarantee of upstream accuracy.

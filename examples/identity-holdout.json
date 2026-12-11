@@ -152,7 +152,10 @@
       "expected_opponent_id": 901,
       "expected_fixture_ids": [
         81
-      ]
+      ],
+      "expected_fixture_opponents": {
+        "81": 901
+      }
     },
     {
       "id": "holdout-hull-dgw",
@@ -167,7 +170,11 @@
       "expected_fixture_ids": [
         82,
         83
-      ]
+      ],
+      "expected_fixture_opponents": {
+        "82": 202,
+        "83": 444
+      }
     },
     {
       "id": "holdout-ambiguous",
@@ -276,7 +283,8 @@
       },
       "expected_status": "no_assigned_fixture",
       "expected_club_id": 703,
-      "expected_fixture_ids": []
+      "expected_fixture_ids": [],
+      "expected_fixture_opponents": {}
     },
     {
       "id": "holdout-wrong-name",

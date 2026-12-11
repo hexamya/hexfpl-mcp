@@ -222,6 +222,29 @@ def _recent_log(history, recent, fixtures):
     return sorted(rows, key=lambda row: (timestamp(row["kickoff_utc"]), row["fixture_id"]))
 
 
+def _fixture_inventory_complete(data, fixtures):
+    """Prove full published league inventory before calling blanks complete.
+
+    Premier League is a double round robin: exactly one home match against
+    each other catalog club. Identical duplicate records do not add coverage.
+    This checks inventory, not the accuracy of upstream dates or assignments.
+    """
+    clubs = {t["id"] for t in data["teams"]}
+    if len(clubs) < 2 or len(clubs) != len(data["teams"]):
+        return False
+    expected = {(home, away) for home in clubs for away in clubs if home != away}
+    by_id = {}
+    for fixture in fixtures:
+        fid = fixture.get("id")
+        if type(fid) is not int:
+            return False
+        if fid in by_id and by_id[fid] != fixture:
+            return False
+        by_id[fid] = fixture
+    pairs = [(f.get("team_h"), f.get("team_a")) for f in by_id.values()]
+    return len(pairs) == len(expected) and set(pairs) == expected
+
+
 def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=None, n=5,
                 horizon=5, limit=4, *, forecast_provider=None, bank_m=None,
                 selling_price_m=None, hit_points=None):
@@ -285,6 +308,9 @@ def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=N
     weeks = schedule["gameweeks"]
     result["gameweeks"] = weeks
     result["warnings"].extend(schedule["warnings"])
+    inventory_complete = _fixture_inventory_complete(data, fixtures)
+    if not inventory_complete:
+        result["warnings"].append("Published fixture inventory is incomplete or inconsistent; blank weeks and schedule coverage cannot be confirmed.")
     scores, totals = {}, {}
     if forecast_provider is None:
         result["forecast_status"] = "not_configured"
@@ -352,6 +378,7 @@ def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=N
         result["forecast_status"] = "partial"
     if ids:
         result["evidence_status"] = ("complete" if result["forecast_status"] == "available"
+                                     and inventory_complete
                                      and all(x["recent_status"] == "available" for x in selected)
                                      and all(not x["schedule"]["unassigned_fixtures"] and
                                              x["schedule"]["rated_fixture_count"] == x["schedule"]["fixture_count"]
