@@ -55,6 +55,30 @@ def test_invalid_forecast_and_redacted_failure():
     with pytest.raises(RuntimeError) as exc: provider.fetch(d,2,NOW)
     assert "secret" not in str(exc.value)
 
+def test_fetch_time_is_visible_without_replacing_generation_time():
+    data, payload = fixture()
+    catalog = {player["id"]: player for player in data["elements"]}
+    generated = NOW - timedelta(minutes=5)
+    payload["generated_at_utc"] = generated.isoformat()
+    legacy = projections(data, parse_snapshot(payload, [15, 16], catalog, NOW))
+    assert legacy["fetched_at_utc"] is None
+
+    payload["fetched_at_utc"] = NOW.isoformat()
+    with_fetch_time = check(HexProjectionResult, projections(data, parse_snapshot(payload, [15, 16], catalog, NOW)))
+    assert with_fetch_time["generated_at_utc"] == generated.isoformat()
+    assert with_fetch_time["fetched_at_utc"] == NOW.isoformat()
+
+    for invalid in (None, "2026-12-11T00:00:00", (generated - timedelta(seconds=1)).isoformat(),
+                    (NOW + timedelta(seconds=1)).isoformat()):
+        payload["fetched_at_utc"] = invalid
+        with pytest.raises(ValueError, match="fetch time"):
+            parse_snapshot(payload, [15, 16], catalog, NOW)
+
+    payload.update(generated_at_utc=(NOW - timedelta(hours=25)).isoformat(), fetched_at_utc=NOW.isoformat())
+    with pytest.raises(ValueError, match="generation time"):
+        parse_snapshot(payload, [15, 16], catalog, NOW)
+
+
 def test_pagination_raw_scores():
     d,p=fixture()
     s=parse_snapshot(p,[15,16],{x["id"]:x for x in d["elements"]},NOW)

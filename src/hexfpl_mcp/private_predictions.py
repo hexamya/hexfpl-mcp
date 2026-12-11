@@ -51,6 +51,11 @@ def parse_snapshot(payload, weeks, catalog, now):
     generated = timestamp(payload.get("generated_at_utc"))
     if generated is None or generated>now or now-generated>MAX_AGE:
         raise ValueError("Private projection snapshot is missing a fresh generation time")
+    fetched = None
+    if "fetched_at_utc" in payload:
+        fetched = timestamp(payload["fetched_at_utc"])
+        if fetched is None or not generated <= fetched <= now:
+            raise ValueError("Private projection snapshot has an invalid fetch time")
     rows = payload.get("players")
     if not isinstance(rows,list) or not 1<=len(rows)<=3000:
         raise ValueError("Invalid private projection player coverage")
@@ -75,7 +80,9 @@ def parse_snapshot(payload, weeks, catalog, now):
             result[pid] = scores
     if not any(v is not None for scores in result.values() for v in scores):
         raise ValueError("No matching private projections")
-    return {"generated_at_utc":generated.isoformat(),"gameweeks":weeks,"scores":result}
+    return {"generated_at_utc": generated.isoformat(),
+            "fetched_at_utc": fetched.isoformat() if fetched is not None else None,
+            "gameweeks": weeks, "scores": result}
 
 
 class PrivateProvider:
@@ -123,7 +130,8 @@ class PrivateProvider:
 
 def _meta(snapshot):
     return {"source":"HexFPL private projections","season":SEASON,
-            "generated_at_utc":snapshot["generated_at_utc"],"gameweeks":snapshot["gameweeks"],
+            "generated_at_utc":snapshot["generated_at_utc"],"fetched_at_utc":snapshot["fetched_at_utc"],
+            "gameweeks":snapshot["gameweeks"],
             "warnings":["Private provider predictions, not observed points or guarantees. Method and upstream data are not disclosed.",
                         "Missing predictions remain unknown; never substitute or repeat ep_next."]}
 
