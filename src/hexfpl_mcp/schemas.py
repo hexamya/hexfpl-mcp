@@ -1348,3 +1348,66 @@ class H2HMatchesResult(TypedDict):
     matches: list[PublicMatchup]
     analyzed_at_utc: str
     warnings: list[str]
+
+
+class ClubStatisticsRow(TypedDict):
+    club_id: int
+    name: str | None
+    short_name: str | None
+    metrics: dict[str, float | int | None]
+    advanced_fetched_at_utc: str | None
+
+
+class ClubStatisticsResult(TypedDict):
+    season: str
+    venue: Literal["all", "home", "away"]
+    sort_by: str
+    order: Literal["asc", "desc"]
+    clubs: list[ClubStatisticsRow]
+    advanced_club_count: int
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class AdvancedPlayerStatisticsRow(TypedDict):
+    player_id: int
+    name: str | None
+    club_id: int | None
+    position: str | None
+    minutes: float | None
+    metrics: dict[str, float | None]
+    advanced_fetched_at_utc: str | None
+
+
+class AdvancedPlayerStatisticsResult(TypedDict):
+    season: str
+    players: list[AdvancedPlayerStatisticsRow]
+    advanced_player_count: int
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class PlayerMetricRankRow(TypedDict):
+    player_id: int
+    name: str | None
+    club_id: int | None
+    position: str | None
+    minutes: float | None
+    advanced_fetched_at_utc: str | None
+    value: float
+    rank: int
+
+
+class PlayerMetricRanking(TypedDict):
+    season: str
+    metric: str
+    per_90: bool
+    order: Literal["asc", "desc"]
+    players_considered: int
+    players_with_metric: int
+    missing_metric_count: int
+    offset: int
+    next_offset: int | None
+    players: list[PlayerMetricRankRow]
+    analyzed_at_utc: str
+    warnings: list[str]

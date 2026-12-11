@@ -33,6 +33,7 @@ def test_tool_discovery():
                     "get_manager_live_status", "get_effective_ownership", "get_live_rank", "get_safety_score", "analyze_manager_rank_risk",
                     "get_manager_leagues", "get_league_standings", "get_manager_cup_matches", "get_h2h_matches", "compare_managers", "analyze_transfer_performance", "get_player_career", "get_player_opponent_history",
                     "optimize_multiweek_lineup", "optimize_multiweek_transfers",
+                    "get_club_stats", "compare_clubs", "get_advanced_player_stats", "rank_players_by_metric",
                     "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad", "estimate_points",
                 }
 
