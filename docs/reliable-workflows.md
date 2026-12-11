@@ -1,8 +1,8 @@
 # Reliable workflows (phase 2)
 
-Use get_next_fixture for named clubs and analyze_player_replacement for named outgoing players. Resolve_entity and get_clubs expose current catalog identity with explicit statuses and metadata. The next fixture tool defaults to the next FPL deadline round, not the next chronological kickoff during a live round.
+Use get_next_fixture for named clubs and analyze_player_replacement for named outgoing players. Resolve_entity and get_clubs expose current catalog identity with explicit statuses and metadata. The next fixture tool defaults to the next FPL deadline round; use mode=next_chronological for the next published future kickoff.
 
-The replacement tool retrieves a bounded evidence bundle, including recent minutes/starts, full club identity and fixtures. It does not choose a transfer or guarantee budget feasibility. Fetch private projections separately if available. History failures remain explicit; missing data is not zero.
+The replacement tool retrieves a bounded evidence bundle, including per-match minutes/starts, full club identity and fixtures. Its automatic shortlist samples private forecast, published form, fixture opportunity and season minutes/points across all eligible catalog players. Explicit targets are preserved. Private projections are included when configured; absent values remain null, with no silent public fallback. Gross player-level xP gain versus hold and optional net gain after explicit hit points are not optimized squad gains. Optional bank and sale price establish list-price affordability only; squad membership, free transfers and club quota are not validated. Check evidence_status and forecast_status; even complete evidence does not establish a guaranteed start or transfer feasibility.
 
 Set HEXFPL_WORKFLOW_LOGGING=1 to enable metadata-only logging of the four new workflows (tool name, status, duration). Default is off. No raw arguments, prompts, manager IDs, tokens, or results are emitted by this logger. This does not track model decisions, tools that were never called, or all legacy tools. Apply restricted access and retention to server logs.
 

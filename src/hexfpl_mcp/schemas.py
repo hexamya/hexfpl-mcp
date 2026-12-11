@@ -1473,12 +1473,41 @@ class NextFixtureResult(TypedDict):
     warnings: NotRequired[list[str]]
 
 
+class ReplacementMatch(TypedDict):
+    fixture_id: int
+    gameweek: int | None
+    kickoff_utc: str
+    minutes: float | None
+    starts: float | None
+    points: float | None
+
+
+class ReplacementForecast(TypedDict):
+    expected_points: list[float | None]
+    total_expected_points: float | None
+    gross_gain_vs_hold: float | None
+    net_gain_after_hit: float | None
+
+
+class ReplacementForecastMetadata(TypedDict):
+    source: str
+    season: str | None
+    generated_at_utc: str | None
+    fetched_at_utc: str | None
+    recorded_at_utc: str | None
+    gameweeks: list[int]
+
+
 class ReplacementEvidence(TypedDict):
     player: PlayerCard
     club_name: str | None
     recent: PerformanceAnalysis | None
-    recent_status: Literal["available", "no_usable_history", "unavailable"]
+    recent_status: Literal["available", "partial", "no_usable_history", "unavailable"]
     schedule: ClubOutlook
+    recent_match_log: NotRequired[list[ReplacementMatch]]
+    shortlist_reason: NotRequired[str]
+    forecast: NotRequired[ReplacementForecast]
+    affordable_with_supplied_bank: NotRequired[bool | None]
 
 
 class ReplacementResult(TypedDict):
@@ -1489,3 +1518,8 @@ class ReplacementResult(TypedDict):
     gameweeks: list[int]
     status: str
     warnings: list[str]
+    evidence_status: NotRequired[Literal["complete", "partial", "insufficient"]]
+    forecast_status: NotRequired[Literal["not_requested", "not_configured", "available", "partial", "unavailable"]]
+    forecast_metadata: NotRequired[ReplacementForecastMetadata | None]
+    eligible_count: NotRequired[int | None]
+    shortlist_truncated: NotRequired[bool | None]

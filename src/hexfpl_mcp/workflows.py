@@ -1,9 +1,9 @@
 """Bounded read-only workflows: resolve first, then retrieve evidence."""
 from datetime import datetime, timezone
-from .analytics import cards, search
+from .analytics import cards, _club_ids, validate_filters
 from .entities import club_candidates, normalized, player_alias_match
 from .fixtures import fixture_list, analyze_fixtures, chronological_fixture_list, validate_range
-from .performance import analyze, timestamp
+from .performance import analyze, timestamp, number
 from .captain import next_event
 
 
@@ -145,26 +145,109 @@ def next_fixture(data, fixtures, club, gameweek=None, mode="next_fpl_gameweek", 
                                 gameweek, mode, now=now)
 
 
-def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=None, n=5, horizon=5, limit=4):
-    if not 1 <= limit <= 5 or not 1 <= n <= 10 or not 1 <= horizon <= 5:
-        raise ValueError("limit 1–5, recent gameweeks 1–10, horizon 1–5")
-    if candidates is not None and not 1 <= len(candidates) <= 5:
-        raise ValueError("Supply 1–5 explicit candidate names")
+def validate_replacement_inputs(outgoing, candidates, clubs, max_price, n, horizon, limit,
+                                bank_m=None, selling_price_m=None, hit_points=None):
+    validate_entity_query(outgoing)
+    for value, maximum in ((limit, 5), (n, 10), (horizon, 5)):
+        if type(value) is not int or not 1 <= value <= maximum:
+            raise ValueError("limit 1–5, recent gameweeks 1–10, horizon 1–5")
+    for names, maximum in ((candidates, 5), (clubs, 20)):
+        if names is not None:
+            if not isinstance(names, list) or not 1 <= len(names) <= maximum:
+                raise ValueError("Supply a bounded list of entity names")
+            for name in names:
+                validate_entity_query(name)
+    validate_filters(1, None, None, max_price, None, None, None, None, "desc")
+    for value in (bank_m, selling_price_m):
+        if value is not None and (number(value) is None or value < 0 or value > 1000):
+            raise ValueError("Invalid budget or selling price")
+    if hit_points is not None and (type(hit_points) is not int or not 0 <= hit_points <= 100 or hit_points % 4):
+        raise ValueError("hit_points must be an explicit nonnegative multiple of four")
+
+
+def _shortlist(pool, schedules, totals, limit):
+    """Diversify discovery signals without claiming a transfer ranking."""
+    def ranked(metric, reverse=True):
+        known = [(metric(p), p["id"]) for p in pool]
+        return [i for v, i in sorted(
+            ((v, i) for v, i in known if v is not None),
+            key=lambda row: ((-row[0] if reverse else row[0]), row[1]))]
+
+    lanes = {
+        "private_xp": ranked(lambda p: totals.get(p["id"])),
+        "published_form": ranked(lambda p: number(p["form"])),
+        "fixture_count": ranked(lambda p: schedules[p["team_id"]]["fixture_count"]),
+        "fixture_fdr": ranked(lambda p: schedules[p["team_id"]]["average_fdr"], False),
+        "season_minutes": ranked(lambda p: number(p["minutes"])),
+        "season_points": ranked(lambda p: number(p["points"])),
+    }
+    # For default limit=4: forecast, form, fixture opportunity, minutes.
+    # Fixture count only leads if clubs actually differ in number of matches.
+    counts = {schedules[p["team_id"]]["fixture_count"] for p in pool}
+    fixture_lane = "fixture_count" if len(counts) > 1 else "fixture_fdr"
+    order = ["private_xp", "published_form", fixture_lane, "season_minutes",
+             "fixture_fdr" if fixture_lane == "fixture_count" else "fixture_count", "season_points"]
+    selected, reasons = [], {}
+    for depth in range(limit):
+        for lane in order:
+            for i in lanes[lane]:
+                if i not in selected:
+                    selected.append(i)
+                    reasons[i] = lane
+                    break
+            if len(selected) >= limit:
+                return selected, reasons
+        if len(selected) == len(pool):
+            break
+    for p in sorted(pool, key=lambda p: p["id"]):
+        if p["id"] not in selected and len(selected) < limit:
+            selected.append(p["id"])
+            reasons[p["id"]] = "catalog_fallback"
+    return selected, reasons
+
+
+def _recent_log(history, recent, fixtures):
+    included = set(recent["included_fixture_ids"])
+    by_fixture = {f["id"]: f for f in fixtures}
+    rows = []
+    for row in history:
+        fid = row.get("fixture")
+        if fid not in included:
+            continue
+        fixture = by_fixture[fid]
+        rows.append({"fixture_id": fid, "gameweek": fixture.get("event"),
+                     "kickoff_utc": fixture.get("kickoff_time") or row.get("kickoff_time"),
+                     "minutes": number(row.get("minutes")), "starts": number(row.get("starts")),
+                     "points": number(row.get("total_points"))})
+    return sorted(rows, key=lambda row: (timestamp(row["kickoff_utc"]), row["fixture_id"]))
+
+
+def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=None, n=5,
+                horizon=5, limit=4, *, forecast_provider=None, bank_m=None,
+                selling_price_m=None, hit_points=None):
+    validate_replacement_inputs(outgoing, candidates, clubs, max_price, n, horizon, limit,
+                                bank_m, selling_price_m, hit_points)
     identity = resolve(data, outgoing, "player")
     result = {"identity": identity, "candidate_resolutions": [], "outgoing": None,
-              "candidates": [], "gameweeks": [], "status": identity["status"], "warnings": [
+              "candidates": [], "gameweeks": [], "status": identity["status"],
+              "evidence_status": "insufficient", "forecast_status": "not_requested",
+              "forecast_metadata": None, "eligible_count": None,
+              "shortlist_truncated": None, "warnings": [
               "Observed recent performance is not a prediction. Medical availability is not starting certainty.",
-              "Price cap is list price, not squad affordability. Bank, sale price, club quota, free transfers and hits are not validated.",
-              "No private forecast embedded; retrieve get_hexfpl_predictions for these IDs when available. Consider holding."]}
+              "Price cap is list price. Budget requires explicit bank and selling price; club quota and free transfers are not validated.",
+              "Forecast gains are player-level differences, not optimized squad gains. Hit points must be supplied explicitly; consider holding."]}
     if identity["status"] != "resolved":
         return result
     pid = identity["players"][0]["id"]
     catalog = {p["id"]: p for p in cards(data)}
     current = catalog[pid]
-    # Explicit targets are never silently replaced or dropped.
-    allowed = search(data, position=current["position"], clubs=clubs, max_price=max_price,
-                     limit=50, sort_by="points")
-    # Use exact filters for explicit targets instead of truncating by season points.
+    permitted_clubs = _club_ids(data, clubs)
+    def matches(p):
+        return (p["id"] != pid and p["position"] == current["position"]
+                and (max_price is None or p["price_m"] <= max_price)
+                and (permitted_clubs is None or p["team_id"] in permitted_clubs))
+
+    # Explicit targets are never silently removed; list-price filters remain strict.
     if candidates is not None:
         identities = [resolve(data, name, "player") for name in candidates]
         result["candidate_resolutions"] = identities
@@ -174,39 +257,107 @@ def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=N
         ids = [x["players"][0]["id"] for x in identities]
         if len(set(ids)) != len(ids) or pid in ids:
             raise ValueError("Candidates must be distinct and different from outgoing player")
-        permitted_clubs = None if clubs is None else set().union(*(club_candidates(data["teams"], c) for c in clubs))
-        if any(catalog[i]["position"] != current["position"] or
-               (max_price is not None and catalog[i]["price_m"] > max_price) or
-               (permitted_clubs is not None and catalog[i]["team_id"] not in permitted_clubs) for i in ids):
+        if any(not matches(catalog[i]) for i in ids):
             result["status"] = "candidate_filter_mismatch"
             return result
+        pool = [catalog[i] for i in ids]
     else:
-        ids = [p["id"] for p in allowed if p["id"] != pid][:limit]
-        result["warnings"].append("Automatic shortlist is bounded and ranked by season points, not an optimal transfer ranking.")
-    fixtures = client.fixtures()
-    gw = next_event(data)["id"]
+        pool = [p for p in catalog.values() if matches(p)]
+        unavailable = [p for p in pool if p["status"] in ("i", "s", "u", "n")]
+        pool = [p for p in pool if p not in unavailable]
+        if unavailable:
+            result["warnings"].append("Automatic discovery excludes players marked injured, suspended, unavailable or not in squad; explicitly name a player to inspect them.")
+        if bank_m is not None and selling_price_m is not None:
+            pool = [p for p in pool if p["price_m"] <= round(bank_m + selling_price_m, 6)]
+        ids = []
+    result["eligible_count"] = len(pool)
+    try:
+        gw = next_event(data)["id"]
+    except ValueError:
+        result["status"] = "no_unique_upcoming_gameweek"
+        return result
     horizon = min(horizon, 39-gw)
-    selected = [pid, *ids]
-    schedule = analyze_fixtures(data, fixtures, gw, horizon,
-                                [str(i) for i in sorted({catalog[i]["team_id"] for i in selected})])
+    fixtures = client.fixtures()
+    club_ids = {current["team_id"], *(p["team_id"] for p in pool)}
+    schedule = analyze_fixtures(data, fixtures, gw, horizon, [str(i) for i in sorted(club_ids)])
     by_club = {r["club_id"]: r for r in schedule["clubs"]}
     names = {t["id"]: t["name"] for t in data["teams"]}
-    result["gameweeks"] = schedule["gameweeks"]
+    weeks = schedule["gameweeks"]
+    result["gameweeks"] = weeks
     result["warnings"].extend(schedule["warnings"])
+    scores, totals = {}, {}
+    if forecast_provider is None:
+        result["forecast_status"] = "not_configured"
+    else:
+        try:
+            snapshot = forecast_provider.fetch(data, horizon)
+            # Never combine predictions and fixtures across different horizons.
+            if snapshot["gameweeks"] != weeks:
+                raise ValueError("Forecast horizon mismatch")
+            scores = snapshot["scores"]
+            totals = {i: round(sum(v), 4) for i, v in scores.items()
+                      if len(v) == len(weeks) and all(x is not None for x in v)}
+            result["forecast_metadata"] = {
+                "source": "HexFPL private projections", "season": identity["metadata"]["season"],
+                **{k: snapshot.get(k) for k in ("generated_at_utc", "fetched_at_utc", "recorded_at_utc")},
+                "gameweeks": weeks}
+            result["forecast_status"] = "available"
+        except (ValueError, RuntimeError, KeyError, TypeError):
+            result["forecast_status"] = "unavailable"
+            result["warnings"].append("Private forecast unavailable or inconsistent; no public fallback applied.")
+    if candidates is None:
+        ids, reasons = _shortlist(pool, by_club, totals, limit)
+        result["shortlist_truncated"] = len(ids) < len(pool)
+        result["warnings"].append("Automatic shortlist samples multiple signals; it is bounded, not an optimal transfer ranking.")
+    else:
+        reasons = {i: "explicit" for i in ids}
+        result["shortlist_truncated"] = False
+    hold_total = totals.get(pid)
     def evidence(i):
         p = catalog[i]
+        match_log = []
         try:
             history = client.player(i).get("history")
             if not isinstance(history, list):
                 raise ValueError("Missing history")
             recent = analyze(history, fixtures, data["events"], p["team_id"], "gameweeks", n)
             status = "available" if recent["summary"]["fixture_rows"] else "no_usable_history"
-        except (ValueError, RuntimeError):
+            if status == "available":
+                match_log = _recent_log(history, recent, fixtures)
+                if (recent["available_units"] < n or recent["unmatched_current_club_fixture_ids"]
+                    or any(row["minutes"] is None or row["starts"] is None for row in match_log)
+                    or recent["warnings"]):
+                    status = "partial"
+        except (ValueError, RuntimeError, KeyError, TypeError, AttributeError):
             recent = None
             status = "unavailable"
+        total = totals.get(i)
+        values = scores.get(i, [None] * len(weeks))
+        gross = round(total-hold_total, 4) if total is not None and hold_total is not None else None
+        affordable = (p["price_m"] <= round(bank_m+selling_price_m, 6)
+                      if bank_m is not None and selling_price_m is not None and i != pid else None)
         return {"player": p, "club_name": names.get(p["team_id"]),
-                "recent": recent, "recent_status": status, "schedule": by_club[p["team_id"]]}
+                "recent": recent, "recent_status": status, "recent_match_log": match_log,
+                "schedule": by_club[p["team_id"]], "shortlist_reason": reasons.get(i, "hold"),
+                "forecast": {"expected_points": values, "total_expected_points": total,
+                             "gross_gain_vs_hold": gross if i != pid else None,
+                             "net_gain_after_hit": round(gross-hit_points, 4)
+                             if i != pid and gross is not None and hit_points is not None else None},
+                "affordable_with_supplied_bank": affordable}
     result["outgoing"] = evidence(pid)
     result["candidates"] = [evidence(i) for i in ids]
+    selected = [result["outgoing"], *result["candidates"]]
     result["status"] = "available" if ids else "no_candidates"
+    if result["forecast_status"] == "available" and any(x["forecast"]["total_expected_points"] is None for x in selected):
+        result["forecast_status"] = "partial"
+    if ids:
+        result["evidence_status"] = ("complete" if result["forecast_status"] == "available"
+                                     and all(x["recent_status"] == "available" for x in selected)
+                                     and all(not x["schedule"]["unassigned_fixtures"] and
+                                             x["schedule"]["rated_fixture_count"] == x["schedule"]["fixture_count"]
+                                             for x in selected)
+                                     else "partial" if any(x["recent_status"] in ("available", "partial")
+                                                           or x["forecast"]["total_expected_points"] is not None
+                                                           for x in selected)
+                                     else "insufficient")
     return result

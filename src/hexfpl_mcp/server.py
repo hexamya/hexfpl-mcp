@@ -3,7 +3,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from .native import register_native
 from .workflows import (club_catalog, metadata as workflow_metadata, resolve, replacement,
-                        validate_entity_query, validate_fixture_query, fixture_for_identity)
+                        validate_entity_query, validate_fixture_query, fixture_for_identity, validate_replacement_inputs)
 from .workflow_audit import audit
 from .schemas import ClubCatalogResult, EntityResolutionResult, NextFixtureResult, ReplacementResult
 from .season_statistics import club_stats, player_stats as advanced_player_stats, rank_players
@@ -15,7 +15,7 @@ from .schemas import (PlayerCard, GameweekResult, PlayerStatsResult, ComparisonR
                       TransferScenariosResult, ScoredPlayerInput, LineupOptimizationResult,
                       SquadOptimizationResult, ForecastSnapshot, ForecastResult)
 from .forecast import predict
-from .private_predictions import register_private_tools
+from .private_predictions import register_private_tools, configured_provider
 from .multiweek import prepare as prepare_multiweek, lineups as multiweek_lineups, transfers as multiweek_transfers
 from .schemas import MultiweekScoreInput, DecisionPolicyInput, MultiweekLineupResult, MultiweekTransferResult
 from .matchups import cup_matches, h2h_matches, validate_h2h
@@ -652,10 +652,16 @@ def get_next_fixture(club: str, gameweek: int | None = None,
 @mcp.tool(annotations=PUBLIC_READ)
 def analyze_player_replacement(outgoing: str, candidates: list[str] | None = None,
                                clubs: list[str] | None = None, max_price: float | None = None,
-                               n: int = 5, horizon: int = 5, limit: int = 4) -> ReplacementResult:
-    """Preferred evidence bundle for replacing a named player: resolve outgoing and optional named candidates in the current catalog, inspect recent minutes/starts/points, availability and upcoming schedule. Pass actual user names. Automatic shortlist is bounded by season points; not a recommendation. Retrieve private projections separately if available. Compare holding versus buying; unknown budget, sale prices and free transfers remain unknown. No account writes."""
+                               n: int = 5, horizon: int = 5, limit: int = 4,
+                               bank_m: float | None = None, selling_price_m: float | None = None,
+                               hit_points: int | None = None) -> ReplacementResult:
+    """Preferred evidence for replacing a named player: pass actual names. Compare hold with diversified candidates, recent match minutes/starts, availability, fixtures and private HexFPL forecasts when configured. Missing forecasts remain null. Check evidence_status; shortlist is not a recommendation. Optional explicit bank and selling price (GBP millions) and hit points; unknown finances, free transfers and club quota remain unknown. No account writes."""
     with audit("analyze_player_replacement") as trace:
-        result = replacement(client, client.bootstrap(), outgoing, candidates, clubs, max_price, n, horizon, limit)
+        validate_replacement_inputs(outgoing, candidates, clubs, max_price, n, horizon, limit,
+                                    bank_m, selling_price_m, hit_points)
+        result = replacement(client, client.bootstrap(), outgoing, candidates, clubs, max_price, n, horizon, limit,
+                             forecast_provider=configured_provider(), bank_m=bank_m,
+                             selling_price_m=selling_price_m, hit_points=hit_points)
         trace["status"] = result["status"]
         return result
 
