@@ -1217,8 +1217,9 @@ class HexProjectionPlayer(TypedDict):
 class HexProjectionResult(TypedDict):
     source: str
     season: str
-    generated_at_utc: str
+    generated_at_utc: str | None
     fetched_at_utc: str | None
+    recorded_at_utc: str | None
     gameweeks: list[int]
     warnings: list[str]
     players: list[HexProjectionPlayer]

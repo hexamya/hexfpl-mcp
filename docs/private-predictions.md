@@ -45,12 +45,13 @@ application/json with a bounded JSON object, for example:
 - expected_points: one finite JSON number (-20 to 100) or null per requested
   gameweek, in order; gameweek total including multiple fixtures if relevant.
   Zero means an explicit zero forecast; null means unknown. No repeating ep_next.
-- generated_at_utc: timezone-aware source generation timestamp. Must be no
-  more than 24 hours old, and never future-dated.
-- fetched_at_utc: optional in v1, the timezone-aware time the publisher
-  received the forecast. When present it must be at or after generation and
-  at or before the current time. The tool returns null if the field is absent.
-  Freshness is always evaluated using generation time.
+- generated_at_utc: verified source generation timestamp, or null if unknown.
+- fetched_at_utc: the time the publisher received the forecast, if known.
+- recorded_at_utc: the time a producer recorded the forecast, if known.
+  At least one of the three timestamps is required. Known timestamps must be
+  timezone-aware, in chronological order, and at or before the current time.
+  The oldest known timestamp must be no more than 24 hours old. A recent
+  observation cannot establish an unknown source generation time.
 - season and exact ordered requested gameweeks must match; schema_version = 1.
 - 1–3000 rows, at most 2 MiB. No personal data, raw source payload, model weights,
   credentials, arbitrary text, instructions, or source details in the response.
@@ -60,8 +61,8 @@ application/json with a bounded JSON object, for example:
 Only one optional tool is registered: get_hexfpl_predictions. It retrieves
 forecast rows with optional player ID/position filters, ID or total-xP sort and
 pagination; it does not select a captain, lineup, or transfers. Current catalog
-players without predictions are returned as null. Source, generation time and
-fetch time are explicit.
+players without predictions are returned as null. Generation, fetch and
+recording times are identified separately.
 
 The public optimize_multiweek_lineup and optimize_multiweek_transfers tools
 are always registered in live public-data mode, with or without the private
