@@ -89,3 +89,30 @@ def test_upstream_error_and_unknown_club_are_distinct():
     assert all(report["checks"].values())
     assert report["end_to_end_pass"] is None
     assert execute(broken, "get_next_fixture", {"club": "Unknown FC"})["status"] == "not_found"
+
+
+def test_dgw_fixture_id_correct_but_opponent_wrong_fails():
+    case = next(c for c in BUNDLE["cases"] if c["id"] == "holdout-hull-dgw")
+    output = execute(BUNDLE, case["tool"], case["args"])
+    trace = [{"tool": case["tool"], "args": case["args"], "result": output}]
+    assert all(evaluate_trace(case, trace).values())
+    output["fixtures"][0]["opponent_id"] = 901
+    # Even internally consistent but wrong opponent must fail.
+    output["fixtures"][0]["away_id"] = 901
+    assert not evaluate_trace(case, trace)["correct_entity"]
+
+
+def test_dgw_pairs_not_just_unordered_opponents():
+    case = next(c for c in BUNDLE["cases"] if c["id"] == "holdout-hull-dgw")
+    output = execute(BUNDLE, case["tool"], case["args"])
+    output["fixtures"][0]["id"], output["fixtures"][1]["id"] = output["fixtures"][1]["id"], output["fixtures"][0]["id"]
+    trace = [{"tool": case["tool"], "args": case["args"], "result": output}]
+    assert not evaluate_trace(case, trace)["correct_entity"]
+
+
+def test_dgw_missing_opponent_expectations_fails_closed():
+    case = deepcopy(next(c for c in BUNDLE["cases"] if c["id"] == "holdout-hull-dgw"))
+    del case["expected_fixture_opponents"]
+    output = execute(BUNDLE, case["tool"], case["args"])
+    assert not evaluate_trace(case, [{"tool": case["tool"], "args": case["args"],
+                                      "result": output}])["correct_entity"]

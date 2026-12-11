@@ -1,7 +1,7 @@
 """Read-only public FPL transport with a bounded process-local cache."""
 import time
 import json
-from copy import deepcopy
+from collections import OrderedDict
 from threading import Condition, RLock, BoundedSemaphore
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 
@@ -15,6 +15,8 @@ from .matchups import sanitize_cup, sanitize_match_rows, sanitize_h2h, validate_
 
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_CACHE_BYTES = 32 * 1024 * 1024
+MAX_CACHE_ENTRIES = 256
 
 
 class RejectCookies(DefaultCookiePolicy):
@@ -37,7 +39,9 @@ class FPLClient:
             headers={"Accept": "application/json", "User-Agent": "HexFPL-MCP/0.2"},
             transport=transport,
         )
-        self._cache = {}
+        # Store sanitized serialized JSON, not expanded Python object graphs.
+        self._cache = OrderedDict()
+        self._cache_bytes = 0
         self._lock = RLock()
         self._condition = Condition(self._lock)
         self._inflight = set()
@@ -51,15 +55,23 @@ class FPLClient:
             while True:
                 cached = self._cache.get(path)
                 if cached and cached[0] > time.monotonic():
+                    self._cache.move_to_end(path)
                     count("cache_hits")
-                    return deepcopy(cached[1])
+                    payload = cached[1]
+                    break
+                if cached:
+                    self._evict(path)
                 if path not in self._inflight:
                     self._inflight.add(path)
+                    payload = None
                     break
                 delay = min(remaining(15), wait_deadline-time.monotonic())
                 if delay <= 0:
                     raise RuntimeError("FPL request already in progress; wait budget exhausted.")
                 self._condition.wait(timeout=delay)
+        if payload is not None:
+            # Decoding outside the lock yields independent caller-owned objects.
+            return json.loads(payload)
         try:
             if not self._slots.acquire(timeout=remaining(10)):
                 raise RuntimeError("FPL upstream concurrency limit reached.")
@@ -69,11 +81,10 @@ class FPLClient:
             finally:
                 self._slots.release()
             data = self._sanitize(data, profile, league, h2h)
+            payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).encode("ascii")
             with self._condition:
-                if len(self._cache) >= 256:
-                    self._cache.pop(next(iter(self._cache)))
-                self._cache[path] = (time.monotonic() + ttl, data)
-            return deepcopy(data)
+                self._store(path, ttl, payload)
+            return data
         except Exception:
             count("upstream_errors")
             raise
@@ -81,6 +92,26 @@ class FPLClient:
             with self._condition:
                 self._inflight.discard(path)
                 self._condition.notify_all()
+
+    def _evict(self, path):
+        _, payload = self._cache.pop(path)
+        self._cache_bytes -= len(payload)
+
+    def _store(self, path, ttl, payload):
+        """Called under the cache lock; evict expired entries and then LRU."""
+        now = time.monotonic()
+        for key in list(self._cache):
+            if self._cache[key][0] <= now:
+                self._evict(key)
+        if path in self._cache:
+            self._evict(path)
+        if len(payload) > MAX_CACHE_BYTES:
+            return
+        while self._cache and (self._cache_bytes + len(payload) > MAX_CACHE_BYTES
+                               or len(self._cache) >= MAX_CACHE_ENTRIES):
+            self._evict(next(iter(self._cache)))
+        self._cache[path] = (now + ttl, payload)
+        self._cache_bytes += len(payload)
 
     def _fetch(self, path, expected):
         # Bound decoded bytes and check elapsed budget between chunks.
@@ -187,4 +218,5 @@ class FPLClient:
     def close(self):
         with self._lock:
             self._cache.clear()
+            self._cache_bytes = 0
             self._http.close()

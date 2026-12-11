@@ -157,6 +157,34 @@ def _correct_result(case, args, out):
     if "expected_fixture_ids" in case:
         if any(not isinstance(row, dict) for row in fixtures) or sorted(row.get("id") for row in fixtures) != sorted(case["expected_fixture_ids"]):
             return False
+        # A nonempty ID-only expectation cannot establish opponent correctness.
+        if fixtures and "expected_fixture_opponents" not in case:
+            return False
+    if "expected_fixture_opponents" in case:
+        expected = case["expected_fixture_opponents"]
+        if not isinstance(expected, dict) or len(fixtures) != len(expected):
+            return False
+        if any(not isinstance(row, dict) for row in fixtures):
+            return False
+        ids = [row.get("id") for row in fixtures]
+        if any(type(fid) is not int for fid in ids) or len(set(ids)) != len(ids):
+            return False
+        actual = {str(row["id"]): row.get("opponent_id") for row in fixtures}
+        if actual != expected:
+            return False
+    if case["tool"] == "get_next_fixture" and fixtures:
+        club_id = clubs[0].get("id") if len(clubs) == 1 else None
+        for row in fixtures:
+            if not isinstance(row, dict):
+                return False
+            home, away = row.get("home_id"), row.get("away_id")
+            if club_id is None or home == away or club_id not in (home, away):
+                return False
+            opponent = away if club_id == home else home
+            if row.get("opponent_id") != opponent or row.get("venue") != ("H" if club_id == home else "A"):
+                return False
+            if args.get("gameweek") is not None and row.get("gameweek") != args["gameweek"]:
+                return False
     if "expected_candidate_ids" in case:
         try:
             actual = [row["player"]["id"] for row in candidates]

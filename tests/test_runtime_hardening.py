@@ -83,3 +83,42 @@ def test_hosted_protocol_preflight(monkeypatch, live_data, expected):
     monkeypatch.delenv("HEXFPL_PRIVATE_API_URL", raising=False)
     monkeypatch.delenv("HEXFPL_PRIVATE_API_TOKEN", raising=False)
     assert asyncio.run(protocol_preflight("mcp.example.com", live_data=live_data)) == expected
+
+
+def test_cache_byte_budget_lru_and_independent_objects(monkeypatch):
+    import hexfpl_mcp.client as module
+    monkeypatch.setattr(module, "MAX_CACHE_BYTES", 100)
+    calls = []
+    def handler(req):
+        calls.append(req.url.path)
+        return httpx.Response(200, json={"data": "x"*30})
+    client = FPLClient(httpx.MockTransport(handler))
+    try:
+        first = client.player(1)
+        first["data"] = "mutated"
+        client.player(2)
+        assert client.player(1)["data"] == "x"*30
+        client.player(3)
+        assert list(client._cache) == ["element-summary/1/", "element-summary/3/"]
+        assert client._cache_bytes == sum(len(v[1]) for v in client._cache.values()) <= 100
+        assert all(isinstance(v[1], bytes) for v in client._cache.values())
+        client.player(2)
+        assert calls.count("/api/element-summary/2/") == 2
+    finally:
+        client.close()
+    assert client._cache_bytes == 0
+
+
+def test_cache_oversized_entry_not_retained_and_expiry(monkeypatch):
+    import hexfpl_mcp.client as module
+    monkeypatch.setattr(module, "MAX_CACHE_BYTES", 30)
+    client = FPLClient(httpx.MockTransport(lambda req: httpx.Response(200, json={"data": "x"*60})))
+    try:
+        assert client.player(1)["data"] == "x"*60
+        assert not client._cache and client._cache_bytes == 0
+        with client._condition:
+            client._store("expired", -1, b'{}')
+            client._store("new", 30, b'{}')
+            assert list(client._cache) == ["new"] and client._cache_bytes == 2
+    finally:
+        client.close()

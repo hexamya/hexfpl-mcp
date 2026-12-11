@@ -5,3 +5,5 @@ The public client coalesces same-key cache misses, caps concurrent upstream requ
 Opt-in HEXFPL_WORKFLOW_LOGGING=1 emits fixed tool/status/duration and aggregate upstream, cache-hit and upstream-error counters, without arguments or IDs. This is diagnostic telemetry, not a complete metrics system. Benchmark actual workload before adjusting concurrency or cache policy.
 
 The hosted process runs a local, network-free MCP initialize/list/invalid-call preflight before binding the Unix socket. It does not expose a new route or bypass mTLS. The existing external denial probe remains necessary; successful local checks do not prove a valid remote ChatGPT connection or live FPL data quality. Verify both with authorized client acceptance tests before release.
+
+The public cache retains at most 32 MiB of sanitized serialized JSON and 256 entries (TTL plus LRU); individual entries larger than the cache budget are not retained. The bound covers cached payload bytes, not Python process RSS or in-flight decoding. Forecast season remains intentionally pinned to the provider's 2026/27 model; review season compatibility before a future season rollover.
