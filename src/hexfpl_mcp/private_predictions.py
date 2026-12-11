@@ -8,6 +8,7 @@ import math
 import os
 from datetime import datetime, timezone, timedelta
 from threading import RLock
+from functools import lru_cache
 from time import monotonic
 from urllib.parse import urlsplit
 from typing import Literal
@@ -40,7 +41,13 @@ def configured_provider():
         valid = False
     if not valid:
         raise ValueError("Private API must be HTTPS or loopback HTTP; no embedded credentials, query or fragment")
-    return PrivateProvider(url.rstrip("/"), token)
+    return _shared_provider(url.rstrip("/"), token)
+
+
+@lru_cache(maxsize=1)
+def _shared_provider(url, token):
+    # Share the bounded snapshot cache across standalone and workflow tools.
+    return PrivateProvider(url, token)
 
 
 def parse_snapshot(payload, weeks, catalog, now):
