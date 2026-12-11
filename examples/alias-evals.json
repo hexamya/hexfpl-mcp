@@ -1,0 +1,4267 @@
+{
+  "description": "Synthetic catalog; IDs, team assignments and fixtures are intentionally fictional. Not current FPL data or observed model results.",
+  "data": {
+    "teams": [
+      {
+        "id": 1001,
+        "name": "Arsenal",
+        "short_name": "ARS"
+      },
+      {
+        "id": 1002,
+        "name": "Aston Villa",
+        "short_name": "AVL"
+      },
+      {
+        "id": 1003,
+        "name": "Bournemouth",
+        "short_name": "BOU"
+      },
+      {
+        "id": 1004,
+        "name": "Brentford",
+        "short_name": "BRE"
+      },
+      {
+        "id": 1005,
+        "name": "Brighton",
+        "short_name": "BHA"
+      },
+      {
+        "id": 1006,
+        "name": "Chelsea",
+        "short_name": "CHE"
+      },
+      {
+        "id": 1007,
+        "name": "Coventry City",
+        "short_name": "COV"
+      },
+      {
+        "id": 1008,
+        "name": "Crystal Palace",
+        "short_name": "CRY"
+      },
+      {
+        "id": 1009,
+        "name": "Everton",
+        "short_name": "EVE"
+      },
+      {
+        "id": 1010,
+        "name": "Fulham",
+        "short_name": "FUL"
+      },
+      {
+        "id": 1011,
+        "name": "Hull City",
+        "short_name": "HUL"
+      },
+      {
+        "id": 1012,
+        "name": "Ipswich Town",
+        "short_name": "IPS"
+      },
+      {
+        "id": 1013,
+        "name": "Leeds United",
+        "short_name": "LEE"
+      },
+      {
+        "id": 1014,
+        "name": "Liverpool",
+        "short_name": "LIV"
+      },
+      {
+        "id": 1015,
+        "name": "Man City",
+        "short_name": "MCI"
+      },
+      {
+        "id": 1016,
+        "name": "Man Utd",
+        "short_name": "MUN"
+      },
+      {
+        "id": 1017,
+        "name": "Newcastle United",
+        "short_name": "NEW"
+      },
+      {
+        "id": 1018,
+        "name": "Nottingham Forest",
+        "short_name": "NFO"
+      },
+      {
+        "id": 1019,
+        "name": "Spurs",
+        "short_name": "TOT"
+      },
+      {
+        "id": 1020,
+        "name": "Sunderland",
+        "short_name": "SUN"
+      }
+    ],
+    "elements": [
+      {
+        "id": 2001,
+        "first_name": "Ezri",
+        "second_name": "Konsa Ngoyo",
+        "web_name": "Ezri Konsa Ngoyo",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2002,
+        "first_name": "Benjamin",
+        "second_name": "White",
+        "web_name": "Benjamin White",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2003,
+        "first_name": "Erling",
+        "second_name": "Haaland",
+        "web_name": "Erling Haaland",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2004,
+        "first_name": "Virgil",
+        "second_name": "van Dijk",
+        "web_name": "Virgil van Dijk",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2005,
+        "first_name": "Morgan",
+        "second_name": "Rogers",
+        "web_name": "Morgan Rogers",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2006,
+        "first_name": "Viktor",
+        "second_name": "Gyökeres",
+        "web_name": "Viktor Gyökeres",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2007,
+        "first_name": "Bart",
+        "second_name": "Verbruggen",
+        "web_name": "Bart Verbruggen",
+        "team": 1007,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2008,
+        "first_name": "Konstantinos",
+        "second_name": "Tzolakis",
+        "web_name": "Konstantinos Tzolakis",
+        "team": 1008,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2009,
+        "first_name": "David",
+        "second_name": "Raya Martín",
+        "web_name": "David Raya Martín",
+        "team": 1009,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2010,
+        "first_name": "James",
+        "second_name": "Trafford",
+        "web_name": "James Trafford",
+        "team": 1010,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2011,
+        "first_name": "Antonín",
+        "second_name": "Kinský",
+        "web_name": "Antonín Kinský",
+        "team": 1011,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2012,
+        "first_name": "Alisson",
+        "second_name": "Becker",
+        "web_name": "Alisson Becker",
+        "team": 1012,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2013,
+        "first_name": "Caoimhín",
+        "second_name": "Kelleher",
+        "web_name": "Caoimhín Kelleher",
+        "team": 1013,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2014,
+        "first_name": "Robin",
+        "second_name": "Roefs",
+        "web_name": "Robin Roefs",
+        "team": 1014,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2015,
+        "first_name": "Đorđe",
+        "second_name": "Petrović",
+        "web_name": "Đorđe Petrović",
+        "team": 1015,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2016,
+        "first_name": "Bernd",
+        "second_name": "Leno",
+        "web_name": "Bernd Leno",
+        "team": 1016,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2017,
+        "first_name": "Jordan",
+        "second_name": "Pickford",
+        "web_name": "Jordan Pickford",
+        "team": 1017,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2018,
+        "first_name": "Gianluigi",
+        "second_name": "Donnarumma",
+        "web_name": "Gianluigi Donnarumma",
+        "team": 1018,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2019,
+        "first_name": "Zion",
+        "second_name": "Suzuki",
+        "web_name": "Zion Suzuki",
+        "team": 1019,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2020,
+        "first_name": "Emiliano",
+        "second_name": "Martínez Romero",
+        "web_name": "Emiliano Martínez Romero",
+        "team": 1020,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2021,
+        "first_name": "Senne",
+        "second_name": "Lammens",
+        "web_name": "Senne Lammens",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2022,
+        "first_name": "Dean",
+        "second_name": "Henderson",
+        "web_name": "Dean Henderson",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2023,
+        "first_name": "Robert",
+        "second_name": "Lynch Sánchez",
+        "web_name": "Robert Lynch Sánchez",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2024,
+        "first_name": "Kepa",
+        "second_name": "Arrizabalaga Revuelta",
+        "web_name": "Kepa Arrizabalaga Revuelta",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2025,
+        "first_name": "Luka",
+        "second_name": "Vušković",
+        "web_name": "Luka Vušković",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2026,
+        "first_name": "Jan",
+        "second_name": "Paul van Hecke",
+        "web_name": "Jan Paul van Hecke",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2027,
+        "first_name": "James",
+        "second_name": "Hill",
+        "web_name": "James Hill",
+        "team": 1007,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2028,
+        "first_name": "Jayden",
+        "second_name": "Bogle",
+        "web_name": "Jayden Bogle",
+        "team": 1008,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2029,
+        "first_name": "Kristoffer",
+        "second_name": "Ajer",
+        "web_name": "Kristoffer Ajer",
+        "team": 1009,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2030,
+        "first_name": "Semi",
+        "second_name": "Ajayi",
+        "web_name": "Semi Ajayi",
+        "team": 1010,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2031,
+        "first_name": "James",
+        "second_name": "Justin",
+        "web_name": "James Justin",
+        "team": 1011,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2032,
+        "first_name": "Lewis",
+        "second_name": "Hall",
+        "web_name": "Lewis Hall",
+        "team": 1012,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2033,
+        "first_name": "Jeremy",
+        "second_name": "Jacquet",
+        "web_name": "Jeremy Jacquet",
+        "team": 1013,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2034,
+        "first_name": "Jarrad",
+        "second_name": "Branthwaite",
+        "web_name": "Jarrad Branthwaite",
+        "team": 1014,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2035,
+        "first_name": "Joško",
+        "second_name": "Gvardiol",
+        "web_name": "Joško Gvardiol",
+        "team": 1015,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2036,
+        "first_name": "Andrew",
+        "second_name": "Robertson",
+        "web_name": "Andrew Robertson",
+        "team": 1016,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2037,
+        "first_name": "Ronald",
+        "second_name": "Araujo",
+        "web_name": "Ronald Araujo",
+        "team": 1017,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2038,
+        "first_name": "Michael",
+        "second_name": "Kayode",
+        "web_name": "Michael Kayode",
+        "team": 1018,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2039,
+        "first_name": "Murillo",
+        "second_name": "Costa dos Santos",
+        "web_name": "Murillo Costa dos Santos",
+        "team": 1019,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2040,
+        "first_name": "James",
+        "second_name": "Tarkowski",
+        "web_name": "James Tarkowski",
+        "team": 1020,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2041,
+        "first_name": "Marc",
+        "second_name": "Guéhi",
+        "web_name": "Marc Guéhi",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2042,
+        "first_name": "Nordi",
+        "second_name": "Mukiele",
+        "web_name": "Nordi Mukiele",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2043,
+        "first_name": "Trai",
+        "second_name": "Hume",
+        "web_name": "Trai Hume",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2044,
+        "first_name": "Vitalii",
+        "second_name": "Mykolenko",
+        "web_name": "Vitalii Mykolenko",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2045,
+        "first_name": "Ferdi",
+        "second_name": "Kadıoğlu",
+        "web_name": "Ferdi Kadıoğlu",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2046,
+        "first_name": "Adrien",
+        "second_name": "Truffert",
+        "web_name": "Adrien Truffert",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2047,
+        "first_name": "Timothy",
+        "second_name": "Castagne",
+        "web_name": "Timothy Castagne",
+        "team": 1007,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2048,
+        "first_name": "Neco",
+        "second_name": "Williams",
+        "web_name": "Neco Williams",
+        "team": 1008,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2049,
+        "first_name": "Lewis",
+        "second_name": "Dunk",
+        "web_name": "Lewis Dunk",
+        "team": 1009,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2050,
+        "first_name": "Antonee",
+        "second_name": "Robinson",
+        "web_name": "Antonee Robinson",
+        "team": 1010,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2051,
+        "first_name": "Calvin",
+        "second_name": "Bassey",
+        "web_name": "Calvin Bassey",
+        "team": 1011,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2052,
+        "first_name": "Pascal",
+        "second_name": "Groß",
+        "web_name": "Pascal Groß",
+        "team": 1012,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2053,
+        "first_name": "Marcus",
+        "second_name": "Tavernier",
+        "web_name": "Marcus Tavernier",
+        "team": 1013,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2054,
+        "first_name": "Florian",
+        "second_name": "Wirtz",
+        "web_name": "Florian Wirtz",
+        "team": 1014,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2055,
+        "first_name": "Harvey",
+        "second_name": "Barnes",
+        "web_name": "Harvey Barnes",
+        "team": 1015,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2056,
+        "first_name": "Jack",
+        "second_name": "Rudoni",
+        "web_name": "Jack Rudoni",
+        "team": 1016,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2057,
+        "first_name": "Kiernan",
+        "second_name": "Dewsbury-Hall",
+        "web_name": "Kiernan Dewsbury-Hall",
+        "team": 1017,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2058,
+        "first_name": "Bruno",
+        "second_name": "Borges Fernandes",
+        "web_name": "Bruno Borges Fernandes",
+        "team": 1018,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2059,
+        "first_name": "Mohamed",
+        "second_name": "Belloumi",
+        "web_name": "Mohamed Belloumi",
+        "team": 1019,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2060,
+        "first_name": "Morgan",
+        "second_name": "Gibbs-White",
+        "web_name": "Morgan Gibbs-White",
+        "team": 1020,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2061,
+        "first_name": "Keane",
+        "second_name": "Lewis-Potter",
+        "web_name": "Keane Lewis-Potter",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2062,
+        "first_name": "Pedro",
+        "second_name": "Lomba Neto",
+        "web_name": "Pedro Lomba Neto",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2063,
+        "first_name": "Matheus",
+        "second_name": "Santos Carneiro da Cunha",
+        "web_name": "Matheus Santos Carneiro da Cunha",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2064,
+        "first_name": "Declan",
+        "second_name": "Rice",
+        "web_name": "Declan Rice",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2065,
+        "first_name": "Martin",
+        "second_name": "Ødegaard",
+        "web_name": "Martin Ødegaard",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2066,
+        "first_name": "Kevin",
+        "second_name": "Schade",
+        "web_name": "Kevin Schade",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2067,
+        "first_name": "Rayan",
+        "second_name": "Cherki",
+        "web_name": "Rayan Cherki",
+        "team": 1007,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2068,
+        "first_name": "Dango",
+        "second_name": "Ouattara",
+        "web_name": "Dango Ouattara",
+        "team": 1008,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2069,
+        "first_name": "Yasin",
+        "second_name": "Ayari",
+        "web_name": "Yasin Ayari",
+        "team": 1009,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2070,
+        "first_name": "Bryan",
+        "second_name": "Mbeumo",
+        "web_name": "Bryan Mbeumo",
+        "team": 1010,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2071,
+        "first_name": "Dominik",
+        "second_name": "Szoboszlai",
+        "web_name": "Dominik Szoboszlai",
+        "team": 1011,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2072,
+        "first_name": "John",
+        "second_name": "McGinn",
+        "web_name": "John McGinn",
+        "team": 1012,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2073,
+        "first_name": "Ethan",
+        "second_name": "Ampadu",
+        "web_name": "Ethan Ampadu",
+        "team": 1013,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2074,
+        "first_name": "Noah",
+        "second_name": "Okafor",
+        "web_name": "Noah Okafor",
+        "team": 1014,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2075,
+        "first_name": "Julio",
+        "second_name": "Enciso",
+        "web_name": "Julio Enciso",
+        "team": 1015,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2076,
+        "first_name": "Iliman",
+        "second_name": "Ndiaye",
+        "web_name": "Iliman Ndiaye",
+        "team": 1016,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2077,
+        "first_name": "Daichi",
+        "second_name": "Kamada",
+        "web_name": "Daichi Kamada",
+        "team": 1017,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2078,
+        "first_name": "Alex",
+        "second_name": "Iwobi",
+        "web_name": "Alex Iwobi",
+        "team": 1018,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2079,
+        "first_name": "Justin",
+        "second_name": "Kluivert",
+        "web_name": "Justin Kluivert",
+        "team": 1019,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2080,
+        "first_name": "Francisco",
+        "second_name": "Evanilson de Lima Barbosa",
+        "web_name": "Francisco Evanilson de Lima Barbosa",
+        "team": 1020,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2081,
+        "first_name": "Thierno",
+        "second_name": "Barry",
+        "web_name": "Thierno Barry",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2082,
+        "first_name": "Alexander",
+        "second_name": "Isak",
+        "web_name": "Alexander Isak",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2083,
+        "first_name": "Oli",
+        "second_name": "McBurnie",
+        "web_name": "Oli McBurnie",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2084,
+        "first_name": "Nicolas",
+        "second_name": "Jackson",
+        "web_name": "Nicolas Jackson",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2085,
+        "first_name": "Kai",
+        "second_name": "Havertz",
+        "web_name": "Kai Havertz",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2086,
+        "first_name": "Charalampos",
+        "second_name": "Kostoulas",
+        "web_name": "Charalampos Kostoulas",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2087,
+        "first_name": "Jørgen",
+        "second_name": "Strand Larsen",
+        "web_name": "Jørgen Strand Larsen",
+        "team": 1007,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2088,
+        "first_name": "Rodrigo",
+        "second_name": "Muniz Carvalho",
+        "web_name": "Rodrigo Muniz Carvalho",
+        "team": 1008,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2089,
+        "first_name": "Wilson",
+        "second_name": "Isidor",
+        "web_name": "Wilson Isidor",
+        "team": 1009,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2090,
+        "first_name": "Liam",
+        "second_name": "Delap",
+        "web_name": "Liam Delap",
+        "team": 1010,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2091,
+        "first_name": "Omar",
+        "second_name": "Marmoush",
+        "web_name": "Omar Marmoush",
+        "team": 1011,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2092,
+        "first_name": "Dominic",
+        "second_name": "Solanke-Mitchell",
+        "web_name": "Dominic Solanke-Mitchell",
+        "team": 1012,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2093,
+        "first_name": "Brian",
+        "second_name": "Brobbey",
+        "web_name": "Brian Brobbey",
+        "team": 1013,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2094,
+        "first_name": "William",
+        "second_name": "Osula",
+        "web_name": "William Osula",
+        "team": 1014,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2095,
+        "first_name": "Emmanuel",
+        "second_name": "Emegha",
+        "web_name": "Emmanuel Emegha",
+        "team": 1015,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2096,
+        "first_name": "Yoane",
+        "second_name": "Wissa",
+        "web_name": "Yoane Wissa",
+        "team": 1016,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2097,
+        "first_name": "Jean-Philippe",
+        "second_name": "Mateta",
+        "web_name": "Jean-Philippe Mateta",
+        "team": 1017,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2098,
+        "first_name": "Igor",
+        "second_name": "Jesus Maciel da Cruz",
+        "web_name": "Igor Jesus Maciel da Cruz",
+        "team": 1018,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2099,
+        "first_name": "Georginio",
+        "second_name": "Rutter",
+        "web_name": "Georginio Rutter",
+        "team": 1019,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2100,
+        "first_name": "Taiwo",
+        "second_name": "Awoniyi",
+        "web_name": "Taiwo Awoniyi",
+        "team": 1020,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2101,
+        "first_name": "Callum",
+        "second_name": "Wilson",
+        "web_name": "Callum Wilson",
+        "team": 1001,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2102,
+        "first_name": "Eddie",
+        "second_name": "Nketiah",
+        "web_name": "Eddie Nketiah",
+        "team": 1002,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2103,
+        "first_name": "Joshua",
+        "second_name": "Zirkzee",
+        "web_name": "Joshua Zirkzee",
+        "team": 1003,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2104,
+        "first_name": "Danny",
+        "second_name": "Welbeck",
+        "web_name": "Danny Welbeck",
+        "team": 1004,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2105,
+        "first_name": "Chris",
+        "second_name": "Wood",
+        "web_name": "Chris Wood",
+        "team": 1005,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      },
+      {
+        "id": 2106,
+        "first_name": "Ellis",
+        "second_name": "Simms",
+        "web_name": "Ellis Simms",
+        "team": 1006,
+        "element_type": 2,
+        "now_cost": 50,
+        "status": "a"
+      }
+    ],
+    "element_types": [
+      {
+        "id": 2,
+        "singular_name_short": "DEF"
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "deadline_time": "2026-08-15T12:00:00Z"
+      },
+      {
+        "id": 15,
+        "is_next": true,
+        "finished": false
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "id": 3001,
+      "event": 15,
+      "team_h": 1001,
+      "team_a": 1011,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3002,
+      "event": 15,
+      "team_h": 1002,
+      "team_a": 1012,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3003,
+      "event": 15,
+      "team_h": 1003,
+      "team_a": 1013,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3004,
+      "event": 15,
+      "team_h": 1004,
+      "team_a": 1014,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3005,
+      "event": 15,
+      "team_h": 1005,
+      "team_a": 1015,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3006,
+      "event": 15,
+      "team_h": 1006,
+      "team_a": 1016,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3007,
+      "event": 15,
+      "team_h": 1007,
+      "team_a": 1017,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3008,
+      "event": 15,
+      "team_h": 1008,
+      "team_a": 1018,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3009,
+      "event": 15,
+      "team_h": 1009,
+      "team_a": 1019,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": 3010,
+      "event": 15,
+      "team_h": 1010,
+      "team_a": 1020,
+      "team_h_difficulty": 3,
+      "team_a_difficulty": 4,
+      "finished": false,
+      "started": false,
+      "kickoff_time": "2026-12-12T15:00:00Z"
+    }
+  ],
+  "cases": [
+    {
+      "id": "club-ARS-1",
+      "prompt": "آرسنال با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "آرسنال"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1001,
+      "expected_opponent_id": 1011
+    },
+    {
+      "id": "club-ARS-2",
+      "prompt": "حریف ارسنال این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ارسنال"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1001,
+      "expected_opponent_id": 1011
+    },
+    {
+      "id": "club-AVL-1",
+      "prompt": "استون ویلا با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "استون ویلا"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1002,
+      "expected_opponent_id": 1012
+    },
+    {
+      "id": "club-AVL-2",
+      "prompt": "حریف آستون ویلا این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "آستون ویلا"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1002,
+      "expected_opponent_id": 1012
+    },
+    {
+      "id": "club-BOU-1",
+      "prompt": "بورنموث با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "بورنموث"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1003,
+      "expected_opponent_id": 1013
+    },
+    {
+      "id": "club-BOU-2",
+      "prompt": "حریف بورنموث اف سی این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "بورنموث اف سی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1003,
+      "expected_opponent_id": 1013
+    },
+    {
+      "id": "club-BRE-1",
+      "prompt": "برنتفورد با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "برنتفورد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1004,
+      "expected_opponent_id": 1014
+    },
+    {
+      "id": "club-BRE-2",
+      "prompt": "حریف برنت فورد این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "برنت فورد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1004,
+      "expected_opponent_id": 1014
+    },
+    {
+      "id": "club-BHA-1",
+      "prompt": "برایتون با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "برایتون"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1005,
+      "expected_opponent_id": 1015
+    },
+    {
+      "id": "club-BHA-2",
+      "prompt": "حریف برایتون اند هوو آلبیون این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "برایتون اند هوو آلبیون"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1005,
+      "expected_opponent_id": 1015
+    },
+    {
+      "id": "club-CHE-1",
+      "prompt": "چلسی با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "چلسی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1006,
+      "expected_opponent_id": 1016
+    },
+    {
+      "id": "club-CHE-2",
+      "prompt": "حریف Chelsea این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "Chelsea"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1006,
+      "expected_opponent_id": 1016
+    },
+    {
+      "id": "club-COV-1",
+      "prompt": "کاونتری سیتی با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "کاونتری سیتی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1007,
+      "expected_opponent_id": 1017
+    },
+    {
+      "id": "club-COV-2",
+      "prompt": "حریف کوونتری این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "کوونتری"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1007,
+      "expected_opponent_id": 1017
+    },
+    {
+      "id": "club-CRY-1",
+      "prompt": "کریستال پالاس با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "کریستال پالاس"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1008,
+      "expected_opponent_id": 1018
+    },
+    {
+      "id": "club-CRY-2",
+      "prompt": "حریف پالاس این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "پالاس"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1008,
+      "expected_opponent_id": 1018
+    },
+    {
+      "id": "club-EVE-1",
+      "prompt": "اورتون با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "اورتون"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1009,
+      "expected_opponent_id": 1019
+    },
+    {
+      "id": "club-EVE-2",
+      "prompt": "حریف اِورتون این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "اِورتون"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1009,
+      "expected_opponent_id": 1019
+    },
+    {
+      "id": "club-FUL-1",
+      "prompt": "فولام با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "فولام"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1010,
+      "expected_opponent_id": 1020
+    },
+    {
+      "id": "club-FUL-2",
+      "prompt": "حریف فولهام این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "فولهام"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1010,
+      "expected_opponent_id": 1020
+    },
+    {
+      "id": "club-HUL-1",
+      "prompt": "هال سیتی با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "هال سیتی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1011,
+      "expected_opponent_id": 1001
+    },
+    {
+      "id": "club-HUL-2",
+      "prompt": "حریف هال‌سیتی این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "هال‌سیتی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1011,
+      "expected_opponent_id": 1001
+    },
+    {
+      "id": "club-IPS-1",
+      "prompt": "ایپسویچ با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ایپسویچ"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1012,
+      "expected_opponent_id": 1002
+    },
+    {
+      "id": "club-IPS-2",
+      "prompt": "حریف ایپسویچ تاون این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ایپسویچ تاون"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1012,
+      "expected_opponent_id": 1002
+    },
+    {
+      "id": "club-LEE-1",
+      "prompt": "لیدز با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "لیدز"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1013,
+      "expected_opponent_id": 1003
+    },
+    {
+      "id": "club-LEE-2",
+      "prompt": "حریف لیدز یونایتد این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "لیدز یونایتد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1013,
+      "expected_opponent_id": 1003
+    },
+    {
+      "id": "club-LIV-1",
+      "prompt": "لیورپول با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "لیورپول"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1014,
+      "expected_opponent_id": 1004
+    },
+    {
+      "id": "club-LIV-2",
+      "prompt": "حریف Liverpool این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "Liverpool"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1014,
+      "expected_opponent_id": 1004
+    },
+    {
+      "id": "club-MCI-1",
+      "prompt": "منچستر سیتی با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "منچستر سیتی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1015,
+      "expected_opponent_id": 1005
+    },
+    {
+      "id": "club-MCI-2",
+      "prompt": "حریف منچسترسیتی این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "منچسترسیتی"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1015,
+      "expected_opponent_id": 1005
+    },
+    {
+      "id": "club-MUN-1",
+      "prompt": "منچستر یونایتد با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "منچستر یونایتد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1016,
+      "expected_opponent_id": 1006
+    },
+    {
+      "id": "club-MUN-2",
+      "prompt": "حریف منچستریونایتد این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "منچستریونایتد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1016,
+      "expected_opponent_id": 1006
+    },
+    {
+      "id": "club-NEW-1",
+      "prompt": "نیوکاسل با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "نیوکاسل"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1017,
+      "expected_opponent_id": 1007
+    },
+    {
+      "id": "club-NEW-2",
+      "prompt": "حریف نیوکاسل یونایتد این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "نیوکاسل یونایتد"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1017,
+      "expected_opponent_id": 1007
+    },
+    {
+      "id": "club-NFO-1",
+      "prompt": "ناتینگهام فارست با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ناتینگهام فارست"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1018,
+      "expected_opponent_id": 1008
+    },
+    {
+      "id": "club-NFO-2",
+      "prompt": "حریف فارست این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "فارست"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1018,
+      "expected_opponent_id": 1008
+    },
+    {
+      "id": "club-TOT-1",
+      "prompt": "تاتنهام با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "تاتنهام"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1019,
+      "expected_opponent_id": 1009
+    },
+    {
+      "id": "club-TOT-2",
+      "prompt": "حریف تاتنهام هاتسپر این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "تاتنهام هاتسپر"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1019,
+      "expected_opponent_id": 1009
+    },
+    {
+      "id": "club-SUN-1",
+      "prompt": "ساندرلند با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ساندرلند"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1020,
+      "expected_opponent_id": 1010
+    },
+    {
+      "id": "club-SUN-2",
+      "prompt": "حریف ساندرلاند این هفته کیه؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "ساندرلاند"
+      },
+      "expected_status": "available",
+      "expected_club_id": 1020,
+      "expected_opponent_id": 1010
+    },
+    {
+      "id": "player-1-1",
+      "prompt": "کونسا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کونسا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2001,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-1-2",
+      "prompt": "باشگاه كونسا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "كونسا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2001,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-2-1",
+      "prompt": "بن وایت بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بن وایت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2002,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-2-2",
+      "prompt": "باشگاه بنجامین وایت در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بنجامین وایت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2002,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-3-1",
+      "prompt": "هالند بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "هالند",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2003,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-3-2",
+      "prompt": "باشگاه هالاند در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "هالاند",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2003,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-4-1",
+      "prompt": "فن دایک بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "فن دایک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2004,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-4-2",
+      "prompt": "باشگاه فندایک در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "فندایک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2004,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-5-1",
+      "prompt": "مورگان راجرز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مورگان راجرز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2005,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-5-2",
+      "prompt": "باشگاه Morgan Rogers در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "Morgan Rogers",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2005,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-6-1",
+      "prompt": "گیوکرس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "گیوکرس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2006,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-6-2",
+      "prompt": "باشگاه یوکرس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یوکرس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2006,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-7-1",
+      "prompt": "بارت وربروخن بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بارت وربروخن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2007,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-7-2",
+      "prompt": "باشگاه وربروخن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "وربروخن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2007,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-8-1",
+      "prompt": "کنستانتینوس تزولاکیس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کنستانتینوس تزولاکیس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2008,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-8-2",
+      "prompt": "باشگاه تزولاکیس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تزولاکیس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2008,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-9-1",
+      "prompt": "داوید رایا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "داوید رایا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2009,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-9-2",
+      "prompt": "باشگاه رایا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رایا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2009,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-10-1",
+      "prompt": "جیمز ترافورد بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جیمز ترافورد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2010,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-10-2",
+      "prompt": "باشگاه ترافورد در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ترافورد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2010,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-11-1",
+      "prompt": "آنتونین کینسکی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آنتونین کینسکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2011,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-11-2",
+      "prompt": "باشگاه کینسکی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کینسکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2011,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-12-1",
+      "prompt": "آلیسون بکر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آلیسون بکر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2012,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-12-2",
+      "prompt": "باشگاه آلیسون در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آلیسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2012,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-13-1",
+      "prompt": "کویمین کلهر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کویمین کلهر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2013,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-13-2",
+      "prompt": "باشگاه کلهر در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کلهر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2013,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-14-1",
+      "prompt": "رابین روفس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رابین روفس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2014,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-14-2",
+      "prompt": "باشگاه روفس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "روفس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2014,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-15-1",
+      "prompt": "جورجه پتروویچ بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جورجه پتروویچ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2015,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-15-2",
+      "prompt": "باشگاه پتروویچ در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "پتروویچ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2015,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-16-1",
+      "prompt": "برند لنو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برند لنو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2016,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-16-2",
+      "prompt": "باشگاه لنو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لنو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2016,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-17-1",
+      "prompt": "جردن پیکفورد بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جردن پیکفورد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2017,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-17-2",
+      "prompt": "باشگاه پیکفورد در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "پیکفورد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2017,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-18-1",
+      "prompt": "جانلوئیجی دوناروما بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جانلوئیجی دوناروما",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2018,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-18-2",
+      "prompt": "باشگاه دوناروما در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دوناروما",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2018,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-19-1",
+      "prompt": "زایون سوزوکی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "زایون سوزوکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2019,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-19-2",
+      "prompt": "باشگاه سوزوکی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "سوزوکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2019,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-20-1",
+      "prompt": "امیلیانو مارتینز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "امیلیانو مارتینز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2020,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-20-2",
+      "prompt": "باشگاه امی مارتینز در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "امی مارتینز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2020,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-21-1",
+      "prompt": "سنه لامنس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "سنه لامنس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2021,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-21-2",
+      "prompt": "باشگاه لامنس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لامنس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2021,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-22-1",
+      "prompt": "دین هندرسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دین هندرسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2022,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-22-2",
+      "prompt": "باشگاه دین هندرسن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دین هندرسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2022,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-23-1",
+      "prompt": "روبرت سانچز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "روبرت سانچز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2023,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-23-2",
+      "prompt": "باشگاه رابرت سانچز در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رابرت سانچز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2023,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-24-1",
+      "prompt": "کپا آریزابالاگا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کپا آریزابالاگا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2024,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-24-2",
+      "prompt": "باشگاه کپا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کپا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2024,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-25-1",
+      "prompt": "لوکا ووشکوویچ بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لوکا ووشکوویچ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2025,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-25-2",
+      "prompt": "باشگاه ووشکوویچ در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ووشکوویچ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2025,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-26-1",
+      "prompt": "یان پل فن هکه بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یان پل فن هکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2026,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-26-2",
+      "prompt": "باشگاه فن هکه در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "فن هکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2026,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-27-1",
+      "prompt": "جیمز هیل بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جیمز هیل",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2027,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-28-1",
+      "prompt": "جیدن بوگل بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جیدن بوگل",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2028,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-28-2",
+      "prompt": "باشگاه بوگل در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بوگل",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2028,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-29-1",
+      "prompt": "کریستوفر آیر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کریستوفر آیر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2029,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-29-2",
+      "prompt": "باشگاه آیر در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آیر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2029,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-30-1",
+      "prompt": "سمی آجایی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "سمی آجایی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2030,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-30-2",
+      "prompt": "باشگاه آجایی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آجایی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2030,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-31-1",
+      "prompt": "جیمز جاستین بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جیمز جاستین",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2031,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-31-2",
+      "prompt": "باشگاه جاستین در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جاستین",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2031,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-32-1",
+      "prompt": "لوئیس هال بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لوئیس هال",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2032,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-33-1",
+      "prompt": "ژرمی ژاکه بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ژرمی ژاکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2033,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-33-2",
+      "prompt": "باشگاه ژاکه در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ژاکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2033,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-34-1",
+      "prompt": "جراد برنتویت بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جراد برنتویت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2034,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-34-2",
+      "prompt": "باشگاه برنتویت در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برنتویت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2034,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-35-1",
+      "prompt": "یوشکو گواردیول بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یوشکو گواردیول",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2035,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-35-2",
+      "prompt": "باشگاه گواردیول در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "گواردیول",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2035,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-36-1",
+      "prompt": "اندرو رابرتسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اندرو رابرتسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2036,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-36-2",
+      "prompt": "باشگاه اندی رابرتسون در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اندی رابرتسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2036,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-37-1",
+      "prompt": "رونالد آرائوخو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رونالد آرائوخو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2037,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-37-2",
+      "prompt": "باشگاه آرائوخو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آرائوخو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2037,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-38-1",
+      "prompt": "مایکل کایوده بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مایکل کایوده",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2038,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-38-2",
+      "prompt": "باشگاه کایوده در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کایوده",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2038,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-39-1",
+      "prompt": "موریلو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "موریلو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2039,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-39-2",
+      "prompt": "باشگاه موریلو کاستا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "موریلو کاستا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2039,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-40-1",
+      "prompt": "جیمز تارکوفسکی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جیمز تارکوفسکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2040,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-40-2",
+      "prompt": "باشگاه تارکوفسکی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تارکوفسکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2040,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-41-1",
+      "prompt": "مارک گهی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مارک گهی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2041,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-41-2",
+      "prompt": "باشگاه مارک گوئهی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مارک گوئهی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2041,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-42-1",
+      "prompt": "نوردی موکیله بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "نوردی موکیله",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2042,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-42-2",
+      "prompt": "باشگاه موکیله در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "موکیله",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2042,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-43-1",
+      "prompt": "تری هیوم بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تری هیوم",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2043,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-43-2",
+      "prompt": "باشگاه هیوم در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "هیوم",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2043,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-44-1",
+      "prompt": "ویتالی میکولنکو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ویتالی میکولنکو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2044,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-44-2",
+      "prompt": "باشگاه میکولنکو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "میکولنکو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2044,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-45-1",
+      "prompt": "فردی کادی‌اوغلو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "فردی کادی‌اوغلو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2045,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-45-2",
+      "prompt": "باشگاه کادی اوغلو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کادی اوغلو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2045,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-46-1",
+      "prompt": "آدرین تروفرت بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آدرین تروفرت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2046,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-46-2",
+      "prompt": "باشگاه تروفرت در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تروفرت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2046,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-47-1",
+      "prompt": "تیموتی کاستانیه بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تیموتی کاستانیه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2047,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-47-2",
+      "prompt": "باشگاه کاستانیه در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کاستانیه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2047,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-48-1",
+      "prompt": "نکو ویلیامز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "نکو ویلیامز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2048,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-49-1",
+      "prompt": "لوئیس دانک بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لوئیس دانک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2049,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-49-2",
+      "prompt": "باشگاه دانک در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دانک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2049,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-50-1",
+      "prompt": "آنتونی رابینسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آنتونی رابینسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2050,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-50-2",
+      "prompt": "باشگاه آنتونی رابینسن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آنتونی رابینسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2050,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-51-1",
+      "prompt": "کالوین بسی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کالوین بسی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2051,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-51-2",
+      "prompt": "باشگاه بسی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بسی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2051,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-52-1",
+      "prompt": "پاسکال گروس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "پاسکال گروس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2052,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-52-2",
+      "prompt": "باشگاه گروس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "گروس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2052,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-53-1",
+      "prompt": "مارکوس تاورنیر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مارکوس تاورنیر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2053,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-53-2",
+      "prompt": "باشگاه تاورنیر در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تاورنیر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2053,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-54-1",
+      "prompt": "فلوریان ویرتس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "فلوریان ویرتس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2054,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-54-2",
+      "prompt": "باشگاه ویرتس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ویرتس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2054,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-55-1",
+      "prompt": "هاروی بارنز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "هاروی بارنز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2055,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-55-2",
+      "prompt": "باشگاه بارنز در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بارنز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2055,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-56-1",
+      "prompt": "جک رودونی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جک رودونی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2056,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-56-2",
+      "prompt": "باشگاه رودونی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رودونی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2056,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-57-1",
+      "prompt": "کیرنان دوزبری هال بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کیرنان دوزبری هال",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2057,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-57-2",
+      "prompt": "باشگاه دوزبری هال در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دوزبری هال",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2057,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-58-1",
+      "prompt": "برونو فرناندز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برونو فرناندز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2058,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-58-2",
+      "prompt": "باشگاه برونو فرناندش در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برونو فرناندش",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2058,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-59-1",
+      "prompt": "محمد بلومی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "محمد بلومی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2059,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-59-2",
+      "prompt": "باشگاه بلومی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بلومی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2059,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-60-1",
+      "prompt": "مورگان گیبس وایت بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مورگان گیبس وایت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2060,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-60-2",
+      "prompt": "باشگاه گیبس وایت در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "گیبس وایت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2060,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-61-1",
+      "prompt": "کین لوئیس پاتر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کین لوئیس پاتر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2061,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-61-2",
+      "prompt": "باشگاه لوئیس پاتر در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لوئیس پاتر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2061,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-62-1",
+      "prompt": "پدرو نتو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "پدرو نتو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2062,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-62-2",
+      "prompt": "باشگاه پدرو نِتو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "پدرو نِتو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2062,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-63-1",
+      "prompt": "ماتئوس کونیا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ماتئوس کونیا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2063,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-63-2",
+      "prompt": "باشگاه ماتئوس کونها در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ماتئوس کونها",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2063,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-64-1",
+      "prompt": "دکلان رایس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دکلان رایس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2064,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-64-2",
+      "prompt": "باشگاه رایس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رایس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2064,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-65-1",
+      "prompt": "مارتین اودگارد بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مارتین اودگارد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2065,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-65-2",
+      "prompt": "باشگاه اودگارد در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اودگارد",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2065,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-66-1",
+      "prompt": "کوین شاده بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کوین شاده",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2066,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-66-2",
+      "prompt": "باشگاه شاده در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "شاده",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2066,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-67-1",
+      "prompt": "رایان شرکی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رایان شرکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2067,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-67-2",
+      "prompt": "باشگاه شرکی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "شرکی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2067,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-68-1",
+      "prompt": "دانگو واتارا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دانگو واتارا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2068,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-68-2",
+      "prompt": "باشگاه دانگو اواتارا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دانگو اواتارا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2068,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-69-1",
+      "prompt": "یاسین عیاری بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یاسین عیاری",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2069,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-69-2",
+      "prompt": "باشگاه یاسین آیاری در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یاسین آیاری",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2069,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-70-1",
+      "prompt": "برایان امبومو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برایان امبومو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2070,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-70-2",
+      "prompt": "باشگاه امبومو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "امبومو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2070,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-71-1",
+      "prompt": "دومینیک سوبوسلای بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دومینیک سوبوسلای",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2071,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-71-2",
+      "prompt": "باشگاه سوبوسلای در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "سوبوسلای",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2071,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-72-1",
+      "prompt": "جان مک‌گین بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جان مک‌گین",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2072,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-72-2",
+      "prompt": "باشگاه مک گین در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مک گین",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2072,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-73-1",
+      "prompt": "ایتن آمپادو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایتن آمپادو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2073,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-73-2",
+      "prompt": "باشگاه آمپادو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آمپادو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2073,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-74-1",
+      "prompt": "نوآ اوکافور بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "نوآ اوکافور",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2074,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-74-2",
+      "prompt": "باشگاه اوکافور در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اوکافور",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2074,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-75-1",
+      "prompt": "خولیو انسیسو بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "خولیو انسیسو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2075,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-75-2",
+      "prompt": "باشگاه انسیسو در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "انسیسو",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2075,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-76-1",
+      "prompt": "ایلیمان اندیایه بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایلیمان اندیایه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2076,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-76-2",
+      "prompt": "باشگاه ایلیمان ندایه در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایلیمان ندایه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2076,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-77-1",
+      "prompt": "دایچی کامادا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دایچی کامادا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2077,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-77-2",
+      "prompt": "باشگاه کامادا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کامادا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2077,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-78-1",
+      "prompt": "الکس ایووبی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "الکس ایووبی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2078,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-78-2",
+      "prompt": "باشگاه ایووبی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایووبی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2078,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-79-1",
+      "prompt": "جاستین کلایورت بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جاستین کلایورت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2079,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-79-2",
+      "prompt": "باشگاه جاستین کلویورت در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جاستین کلویورت",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2079,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-80-1",
+      "prompt": "اوانیلسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اوانیلسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2080,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-80-2",
+      "prompt": "باشگاه اوانیلسن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اوانیلسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2080,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-81-1",
+      "prompt": "تیرنو بری بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تیرنو بری",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2081,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-81-2",
+      "prompt": "باشگاه تیرنو باری در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تیرنو باری",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2081,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-82-1",
+      "prompt": "الکساندر ایساک بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "الکساندر ایساک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2082,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-82-2",
+      "prompt": "باشگاه ایساک در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایساک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2082,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-83-1",
+      "prompt": "اولی مک‌برنی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اولی مک‌برنی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2083,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-83-2",
+      "prompt": "باشگاه مک برنی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مک برنی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2083,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-84-1",
+      "prompt": "نیکولاس جکسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "نیکولاس جکسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2084,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-84-2",
+      "prompt": "باشگاه نیکلاس جکسون در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "نیکلاس جکسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2084,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-85-1",
+      "prompt": "کای هاورتس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کای هاورتس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2085,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-85-2",
+      "prompt": "باشگاه هاورتس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "هاورتس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2085,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-86-1",
+      "prompt": "خارالامپوس کوستولاس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "خارالامپوس کوستولاس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2086,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-86-2",
+      "prompt": "باشگاه کوستولاس در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کوستولاس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2086,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "player-87-1",
+      "prompt": "یورگن استراند لارسن بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یورگن استراند لارسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2087,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-87-2",
+      "prompt": "باشگاه استراند لارسن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "استراند لارسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2087,
+      "expected_club_id": 1007
+    },
+    {
+      "id": "player-88-1",
+      "prompt": "رودریگو مونیز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "رودریگو مونیز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2088,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-88-2",
+      "prompt": "باشگاه مونیز در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مونیز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2088,
+      "expected_club_id": 1008
+    },
+    {
+      "id": "player-89-1",
+      "prompt": "ویلسون ایسیدور بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ویلسون ایسیدور",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2089,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-89-2",
+      "prompt": "باشگاه ایسیدور در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایسیدور",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2089,
+      "expected_club_id": 1009
+    },
+    {
+      "id": "player-90-1",
+      "prompt": "لیام دلاپ بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "لیام دلاپ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2090,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-90-2",
+      "prompt": "باشگاه دلاپ در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دلاپ",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2090,
+      "expected_club_id": 1010
+    },
+    {
+      "id": "player-91-1",
+      "prompt": "عمر مرموش بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "عمر مرموش",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2091,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-91-2",
+      "prompt": "باشگاه مرموش در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "مرموش",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2091,
+      "expected_club_id": 1011
+    },
+    {
+      "id": "player-92-1",
+      "prompt": "دومینیک سولانکه بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دومینیک سولانکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2092,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-92-2",
+      "prompt": "باشگاه سولانکه در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "سولانکه",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2092,
+      "expected_club_id": 1012
+    },
+    {
+      "id": "player-93-1",
+      "prompt": "برایان بروبی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "برایان بروبی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2093,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-93-2",
+      "prompt": "باشگاه بروبی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بروبی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2093,
+      "expected_club_id": 1013
+    },
+    {
+      "id": "player-94-1",
+      "prompt": "ویلیام اوسولا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ویلیام اوسولا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2094,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-94-2",
+      "prompt": "باشگاه اوسولا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "اوسولا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2094,
+      "expected_club_id": 1014
+    },
+    {
+      "id": "player-95-1",
+      "prompt": "امانوئل امگا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "امانوئل امگا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2095,
+      "expected_club_id": 1015
+    },
+    {
+      "id": "player-96-1",
+      "prompt": "یوان ویسا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "یوان ویسا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2096,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-96-2",
+      "prompt": "باشگاه ویسا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ویسا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2096,
+      "expected_club_id": 1016
+    },
+    {
+      "id": "player-97-1",
+      "prompt": "ژان فیلیپ ماتتا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ژان فیلیپ ماتتا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2097,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-97-2",
+      "prompt": "باشگاه ماتتا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ماتتا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2097,
+      "expected_club_id": 1017
+    },
+    {
+      "id": "player-98-1",
+      "prompt": "ایگور ژسوس بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایگور ژسوس",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2098,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-98-2",
+      "prompt": "باشگاه ایگور ژسوز در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ایگور ژسوز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2098,
+      "expected_club_id": 1018
+    },
+    {
+      "id": "player-99-1",
+      "prompt": "ژورژینیو روتر بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ژورژینیو روتر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2099,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-99-2",
+      "prompt": "باشگاه ژورژینیو راتر در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ژورژینیو راتر",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2099,
+      "expected_club_id": 1019
+    },
+    {
+      "id": "player-100-1",
+      "prompt": "تایوو آوونیی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "تایوو آوونیی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2100,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-100-2",
+      "prompt": "باشگاه آوونیی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "آوونیی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2100,
+      "expected_club_id": 1020
+    },
+    {
+      "id": "player-101-1",
+      "prompt": "کالوم ویلسون بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کالوم ویلسون",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2101,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-101-2",
+      "prompt": "باشگاه کالوم ویلسن در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کالوم ویلسن",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2101,
+      "expected_club_id": 1001
+    },
+    {
+      "id": "player-102-1",
+      "prompt": "ادی انکتیا بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ادی انکتیا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2102,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-102-2",
+      "prompt": "باشگاه انکتیا در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "انکتیا",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2102,
+      "expected_club_id": 1002
+    },
+    {
+      "id": "player-103-1",
+      "prompt": "جاشوا زیرکزی بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "جاشوا زیرکزی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2103,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-103-2",
+      "prompt": "باشگاه زیرکزی در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "زیرکزی",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2103,
+      "expected_club_id": 1003
+    },
+    {
+      "id": "player-104-1",
+      "prompt": "دنی ولبک بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "دنی ولبک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2104,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-104-2",
+      "prompt": "باشگاه ولبک در فانتزی چیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "ولبک",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2104,
+      "expected_club_id": 1004
+    },
+    {
+      "id": "player-105-1",
+      "prompt": "کریس وود بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "کریس وود",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2105,
+      "expected_club_id": 1005
+    },
+    {
+      "id": "player-106-1",
+      "prompt": "الیس سیمز بازیکن کدوم تیمه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "الیس سیمز",
+        "kind": "player"
+      },
+      "expected_status": "resolved",
+      "expected_player_id": 2106,
+      "expected_club_id": 1006
+    },
+    {
+      "id": "ambiguous-1",
+      "prompt": "سیتی با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "سیتی"
+      },
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "ambiguous-2",
+      "prompt": "City با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "City"
+      },
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "ambiguous-3",
+      "prompt": "یونایتد با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "یونایتد"
+      },
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "ambiguous-4",
+      "prompt": "منچستر با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "منچستر"
+      },
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "not-found-club",
+      "prompt": "باشگاه خیالی الف با کی بازی داره؟",
+      "tool": "get_next_fixture",
+      "args": {
+        "club": "باشگاه خیالی الف"
+      },
+      "expected_status": "not_found"
+    },
+    {
+      "id": "not-found-player",
+      "prompt": "بازیکن خیالی الف تو چه تیمیه؟",
+      "tool": "resolve_entity",
+      "args": {
+        "query": "بازیکن خیالی الف",
+        "kind": "player"
+      },
+      "expected_status": "not_found"
+    }
+  ]
+}
