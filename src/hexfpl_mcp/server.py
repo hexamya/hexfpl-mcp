@@ -11,6 +11,8 @@ from .forecast import predict
 from .private_predictions import register_private_tools
 from .multiweek import prepare as prepare_multiweek, lineups as multiweek_lineups, transfers as multiweek_transfers
 from .schemas import MultiweekScoreInput, DecisionPolicyInput, MultiweekLineupResult, MultiweekTransferResult
+from .matchups import cup_matches, h2h_matches, validate_h2h
+from .schemas import ManagerCupResult, H2HMatchesResult
 from .advanced import (LeagueKind, validate_league, manager_leagues, league_standings,
                        compare_managers as compare_public_managers, transfer_performance, player_career, opponent_history)
 from .schemas import (ManagerLeaguesResult, LeagueStandingsResult, ManagerComparisonResult,
@@ -497,6 +499,24 @@ def get_league_standings(league_id: int, kind: LeagueKind = "classic", page: int
 
 
 @mcp.tool(annotations=PUBLIC_READ)
+def get_manager_cup_matches(entry_id: int, gameweek: int | None = None) -> ManagerCupResult:
+    """Get published cup matches for an FPL entry, including opponent team IDs/names, scores, reported winners and qualification status. Omit gameweek for all published rounds; next_gameweek identifies the upcoming round. Missing matches do not imply elimination. No login or private account data."""
+    validate_entry(entry_id)
+    if gameweek is not None:
+        validate_gameweek(gameweek)
+    return cup_matches(entry_id, client.entry(entry_id), client.bootstrap(), gameweek)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
+def get_h2h_matches(league_id: int, entry_id: int | None = None,
+                    gameweek: int | None = None, page: int = 1, limit: int = 50) -> H2HMatchesResult:
+    """Read one public H2H league matches page, optionally filtering by entry ID and gameweek. Include opponent IDs, team names and reported points; up to 50 matches per call, has_next for pagination. Does not access restricted leagues or infer unpublished results."""
+    validate_h2h(league_id, entry_id, gameweek, page, limit)
+    return h2h_matches(league_id, client.h2h_matches(league_id, entry_id, gameweek, page),
+                       client.bootstrap(), entry_id, gameweek, page, limit)
+
+
+@mcp.tool(annotations=PUBLIC_READ)
 def compare_managers(entry_ids: list[int], gameweek: int | None = None) -> ManagerComparisonResult:
     """Compare 2–20 independently selected managers: current reported points, rank and finances. Optional locked gameweek adds squads, captain flags and selected-group template/EO. Explicit partial coverage. For league standings with up to 50 rows in one call use get_league_standings instead."""
     return compare_public_managers(client, entry_ids, gameweek)
@@ -567,7 +587,8 @@ PUBLIC_TOOLS = (
     get_manager_transfer_status, get_player_risks,
     get_manager_context, get_manager_chips, get_expected_points, recommend_transfers, plan_manager_squad,
     get_manager_live_status, get_effective_ownership, get_live_rank, get_safety_score, analyze_manager_rank_risk,
-    get_manager_leagues, get_league_standings, compare_managers, analyze_transfer_performance,
+    get_manager_leagues, get_league_standings, get_manager_cup_matches, get_h2h_matches,
+    compare_managers, analyze_transfer_performance,
     get_player_career, get_player_opponent_history,
     optimize_multiweek_lineup, optimize_multiweek_transfers,
 )

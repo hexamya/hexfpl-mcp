@@ -136,7 +136,7 @@ def test_registration_in_all_transports(monkeypatch):
     assert configured_provider() is None
     assert not register_private_tools(FastMCP("test"),None,PUBLIC_READ)
     public=asyncio.run(create_http_server().list_tools())
-    assert len(public)==40 and "get_hexfpl_predictions" not in {t.name for t in public}
+    assert len(public)==42 and "get_hexfpl_predictions" not in {t.name for t in public}
     assert {"optimize_multiweek_lineup","optimize_multiweek_transfers"}.issubset({t.name for t in public})
     monkeypatch.setenv("HEXFPL_PRIVATE_API_URL","https://private.example")
     with pytest.raises(ValueError): configured_provider()
@@ -144,12 +144,12 @@ def test_registration_in_all_transports(monkeypatch):
     expected={"get_hexfpl_predictions"}
     m=FastMCP("test")
     assert register_private_tools(m,None,PUBLIC_READ)
-    for server,count in [(m,1),(create_http_server(),41),(create_chatgpt_server("mcp.example.com",live_data=True),41),
+    for server,count in [(m,1),(create_http_server(),43),(create_chatgpt_server("mcp.example.com",live_data=True),43),
                          (create_chatgpt_server("mcp.example.com",live_data=False),1)]:
         tools=asyncio.run(server.list_tools())
         assert len(tools)==count
-        assert expected.issubset({t.name for t in tools})==(server is m or count==41)
-        if count==41:
+        assert expected.issubset({t.name for t in tools})==(server is m or count==43)
+        if count==43:
             assert {"optimize_multiweek_lineup","optimize_multiweek_transfers"}.issubset({t.name for t in tools})
     monkeypatch.setenv("HEXFPL_PRIVATE_API_URL","http://private.example")
     with pytest.raises(ValueError): configured_provider()

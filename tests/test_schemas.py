@@ -65,6 +65,8 @@ class FakeClient:
         return {"entry_history": {"event": gw},
                 "picks": [{"element": p, "position": p, "is_captain": p == 1}
                           for p in range(1, 16)]}
+    def h2h_matches(self, league_id, entry_id, gameweek, page):
+        return {"results": [], "has_next": False}
     def entry_history(self, i):
         return {"current": [{"event": 1, "event_transfers": 0, "event_transfers_cost": 0}],
                 "past": [], "chips": []}
@@ -101,6 +103,8 @@ def test_public_tool_contracts_over_stdio():
                     ("get_fixture_outlook", {"start_gameweek": 1, "n": 1}, "clubs"),
                     ("get_live_points", {"gameweek": 1, "player_ids": [1]}, "result"),
                     ("get_manager_profile", {"entry_id": 1}, "last_deadline"),
+                    ("get_manager_cup_matches", {"entry_id": 1}, "matches"),
+                    ("get_h2h_matches", {"league_id": 1}, "matches"),
                     ("get_manager_team", {"entry_id": 1, "gameweek": 1}, "picks"),
                     ("get_manager_history", {"entry_id": 1, "include_transfers": True}, "transfer_log"),
                     ("preview_lineup", {"squad": list(range(1,16)), "starting_ids": list(range(1,12)),

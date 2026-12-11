@@ -31,7 +31,7 @@ def test_tool_discovery():
                     "get_manager_transfer_status", "get_player_risks",
                     "get_manager_context", "get_manager_chips", "get_expected_points", "recommend_transfers", "plan_manager_squad",
                     "get_manager_live_status", "get_effective_ownership", "get_live_rank", "get_safety_score", "analyze_manager_rank_risk",
-                    "get_manager_leagues", "get_league_standings", "compare_managers", "analyze_transfer_performance", "get_player_career", "get_player_opponent_history",
+                    "get_manager_leagues", "get_league_standings", "get_manager_cup_matches", "get_h2h_matches", "compare_managers", "analyze_transfer_performance", "get_player_career", "get_player_opponent_history",
                     "optimize_multiweek_lineup", "optimize_multiweek_transfers",
                     "get_account_status", "get_my_profile", "get_my_team", "analyze_captains", "evaluate_transfer_scenarios", "optimize_starting_xi", "optimize_squad", "estimate_points",
                 }
