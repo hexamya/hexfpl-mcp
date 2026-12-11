@@ -35,13 +35,13 @@ The default transport remains stdio. To launch the local HTTP server:
 hexfpl-mcp --transport streamable-http --port 8000
 ```
 
-Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 46 standard non-account tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
+Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 50 standard non-account tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
 
 This is a trusted-local development transport, not an authenticated public service. Do not tunnel, reverse-proxy or expose it to the internet. Public remote deployment requires authorization, TLS, authentication, request limits and deployment-specific security review. Live FPL access still requires provider permission. CI exercises a real loopback connection, protocol discovery, reference reads, prompt retrieval and rejection of untrusted Host/Origin and local-account tool calls; it makes no live FPL requests.
 
 ## MCP-native experience
 
-The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 49 standard tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools and the offline forecast are marked closed-world; tools querying public data are open-world. Resources and prompts are network-free and never include account details.
+The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 53 standard tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools and the offline forecast are marked closed-world; tools querying public data are open-world. Resources and prompts are network-free and never include account details.
 
 Resources:
 - `hexfpl://reference/metrics` — metrics, units and interpretation.
@@ -53,11 +53,11 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 49 standard tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 53 standard tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
 
 ## Structured outputs
 
-All 49 standard tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
+All 53 standard tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
 
 CI verifies tool discovery schemas and synthetic public-tool round trips over stdio, with no live FPL calls. Clients must inspect the advertised schema and handle MCP errors separately.
 
@@ -260,3 +260,5 @@ Run `python -m pytest -q`. Core tests use mocked responses. Public remote deploy
 ## License
 
 MIT.
+
+See [reliable workflows](docs/reliable-workflows.md) for multilingual entity lookup, named-fixture and transfer evidence workflows, opt-in diagnostics and offline evaluation.

@@ -1411,3 +1411,77 @@ class PlayerMetricRanking(TypedDict):
     players: list[PlayerMetricRankRow]
     analyzed_at_utc: str
     warnings: list[str]
+
+# Additive workflow contracts; legacy tool shapes are unchanged.
+class WorkflowMetadata(TypedDict):
+    season: str | None
+    source: str
+    retrieved_at_utc: str
+    time_note: str
+
+
+class ClubIdentity(TypedDict):
+    id: int
+    name: str
+    short_name: str
+
+
+class PlayerIdentity(TypedDict):
+    id: int
+    name: str
+    short_name: str
+    club_id: int
+    club_name: str | None
+    club_short_name: str
+    position: str
+    price_m: float
+
+
+class ClubCatalogResult(TypedDict):
+    clubs: list[ClubIdentity]
+    metadata: WorkflowMetadata
+
+
+class EntityResolutionResult(TypedDict):
+    query: str
+    kind: Literal["club", "player"]
+    status: Literal["resolved", "ambiguous", "not_found"]
+    match_count: int
+    clubs: list[ClubIdentity]
+    players: list[PlayerIdentity]
+    metadata: WorkflowMetadata
+    message: str
+
+
+class NamedFixture(FixtureCard):
+    home_name: str | None
+    away_name: str | None
+    opponent_id: int
+    opponent_name: str | None
+    venue: Literal["H", "A"]
+    club_fdr: int | None
+
+
+class NextFixtureResult(TypedDict):
+    identity: EntityResolutionResult
+    gameweek: int | None
+    fixtures: list[NamedFixture]
+    status: str
+
+
+class ReplacementEvidence(TypedDict):
+    player: PlayerCard
+    club_name: str | None
+    recent: PerformanceAnalysis | None
+    recent_status: Literal["available", "no_usable_history", "unavailable"]
+    schedule: ClubOutlook
+
+
+class ReplacementResult(TypedDict):
+    identity: EntityResolutionResult
+    candidate_resolutions: list[EntityResolutionResult]
+    outgoing: ReplacementEvidence | None
+    candidates: list[ReplacementEvidence]
+    gameweeks: list[int]
+    status: str
+    warnings: list[str]

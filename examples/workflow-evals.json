@@ -1,0 +1,70 @@
+[
+  {
+    "id": "hull-fa",
+    "prompt": "هال سیتی با کی بازی داره؟",
+    "tool": "get_next_fixture",
+    "args": {
+      "club": "هال سیتی"
+    },
+    "expected_status": "available",
+    "expected_club_id": 303,
+    "expected_opponent_id": 505
+  },
+  {
+    "id": "hull-en",
+    "prompt": "Who do Hull City play next?",
+    "tool": "get_next_fixture",
+    "args": {
+      "club": "Hull City"
+    },
+    "expected_status": "available",
+    "expected_club_id": 303,
+    "expected_opponent_id": 505
+  },
+  {
+    "id": "city-ambiguous",
+    "prompt": "سیتی با کی بازی داره؟",
+    "tool": "get_next_fixture",
+    "args": {
+      "club": "سیتی"
+    },
+    "expected_status": "ambiguous"
+  },
+  {
+    "id": "konsa-fa",
+    "prompt": "کونسا دفاع کدوم تیمه؟",
+    "tool": "resolve_entity",
+    "args": {
+      "query": "کونسا",
+      "kind": "player"
+    },
+    "expected_status": "resolved",
+    "expected_player_id": 31,
+    "expected_club_id": 101
+  },
+  {
+    "id": "replace-fa",
+    "prompt": "کونسا رو رد کنم بن وایت بیارم؟",
+    "tool": "analyze_player_replacement",
+    "args": {
+      "outgoing": "کونسا",
+      "candidates": [
+        "بن وایت"
+      ]
+    },
+    "expected_status": "available",
+    "expected_player_id": 31,
+    "expected_candidate_ids": [
+      10
+    ]
+  },
+  {
+    "id": "unknown",
+    "prompt": "تیم ناشناس با کی بازی داره؟",
+    "tool": "get_next_fixture",
+    "args": {
+      "club": "تیم ناشناس"
+    },
+    "expected_status": "not_found"
+  }
+]
