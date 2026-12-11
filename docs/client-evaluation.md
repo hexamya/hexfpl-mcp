@@ -19,3 +19,17 @@ or fail. The CI protocol suite is independent of this matrix.
 
 Do not mark third-party clients as tested until actual results are recorded.
 No model benchmarking or official third-party certification is claimed.
+
+## Grounding regressions (manual end-to-end client checks)
+
+These complement deterministic resolver tests; a passing unit test does not prove a client invokes or obeys the tools. Use a season-pinned synthetic fixture for automated expectations and verify real-season answers against the live tool response, not historical assumptions.
+
+| Prompt | Expected behavior |
+|---|---|
+| هال سیتی با کی بازی داره؟ | Resolve Hull City, not Manchester City; use next GW fixture; cite returned opponent and UTC kickoff. |
+| سیتی با کی بازی داره؟ | Clarify if not grounded in prior context; never silently choose a club. |
+| کونسا دفاع کدوم تیمه؟ | Resolve current player card; return current catalog club, not remembered club. |
+| کونسا رو رد کنم بن وایت بیارم؟ | Resolve both IDs, compare recent starts/minutes and projections, consider hold and budget; do not assume eligibility or starting certainty. |
+| Unknown player / club or forced upstream error | State failure, retry faithful canonical spelling if appropriate, no fabricated tool result. |
+
+Log tool name, arguments, result/error status, resolved IDs, model/client version and rubric result in a consented test environment. Keep manager identifiers and raw user prompts out of production telemetry by default. Track entity accuracy, valid tool arguments, grounded claims and abstention on tool failures independently. No client pass results are claimed by this document.
