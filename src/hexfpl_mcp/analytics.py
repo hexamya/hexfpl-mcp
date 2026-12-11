@@ -1,6 +1,6 @@
 """Season snapshot discovery and transparent, deterministic ranking."""
 from typing import Literal
-import unicodedata
+from .entities import normalized, club_candidates, player_alias_match
 
 from .performance import number
 
@@ -16,12 +16,6 @@ SortMetric = Literal[
 SortOrder = Literal["asc", "desc"]
 
 SORT_METRICS = set(SortMetric.__args__)
-
-
-def normalized(value):
-    decomposed = unicodedata.normalize("NFKD", str(value or "").casefold())
-    return " ".join("".join(c if c.isalnum() else " " for c in decomposed
-                            if not unicodedata.combining(c)).split())
 
 
 def ratio(value, denominator, multiplier=1):
@@ -106,11 +100,11 @@ def _club_ids(data, clubs):
         raise ValueError("clubs must contain 1–20 club IDs or names")
     result = set()
     for club in clubs:
-        q = normalized(club)
-        matches = {t["id"] for t in data["teams"]
-                   if q and q in {normalized(t["id"]), normalized(t.get("short_name")), normalized(t.get("name"))}}
+        matches = club_candidates(data["teams"], club)
         if len(matches) != 1:
-            raise ValueError(f"Unknown or ambiguous club: {club}")
+            catalog = ", ".join(sorted(f"{t['name']} ({t['short_name']})" for t in data["teams"]))
+            raise ValueError(f"Unknown or ambiguous club: {club}. Do not substitute another club. "
+                             f"Use the exact current-season club name or ask for clarification. Catalog: {catalog}")
         result.update(matches)
     return result
 
@@ -128,7 +122,7 @@ def search(data, query="", limit=10, *, position=None, clubs=None,
     results = []
     for p in cards(data):
         names = normalized(p["name"] + " " + p["full_name"])
-        if q and not all(token in names for token in q.split()):
+        if q and not (all(token in names for token in q.split()) or player_alias_match(q, p)):
             continue
         if position is not None and p["position"] != position:
             continue
@@ -147,7 +141,7 @@ def search(data, query="", limit=10, *, position=None, clubs=None,
         if q:
             # Preserve name-search behavior; exact names before partial matches.
             results.sort(key=lambda p: (
-                q not in (normalized(p["name"]), normalized(p["full_name"])), p["id"]))
+                q not in (normalized(p["name"]), normalized(p["full_name"])) and not player_alias_match(q, p), p["id"]))
         else:
             sort_by = "points"
     if sort_by == "name":
