@@ -19,6 +19,7 @@ from .manager_intelligence import _events, _catalog
 from .analytics import Position
 from .performance import timestamp
 from .schemas import HexProjectionResult
+from .request_budget import remaining, count
 
 MAX_AGE = timedelta(hours=24)
 MAX_BYTES = 2*1024*1024
@@ -107,13 +108,18 @@ class PrivateProvider:
         if len(weeks)!=horizon:
             raise ValueError("Requested future gameweeks unavailable")
         key=tuple(weeks)
-        with self._lock:
+        if not self._lock.acquire(timeout=remaining(5)):
+            raise RuntimeError("Private forecast wait budget exhausted")
+        try:
             cached=self._cache.get(key)
             if cached and monotonic()-cached[0]<60:
                 payload=cached[1]
+                count("cache_hits")
             else:
                 try:
-                    with httpx.Client(timeout=httpx.Timeout(5.0),follow_redirects=False,trust_env=False,
+                    count("upstream")
+                    deadline = monotonic()+remaining(8)
+                    with httpx.Client(timeout=httpx.Timeout(remaining(5)),follow_redirects=False,trust_env=False,
                                       transport=self._transport) as c:
                         with c.stream("GET",self._url+"/v1/predictions",
                                       params={"start_gameweek":weeks[0],"horizon":horizon},
@@ -122,17 +128,23 @@ class PrivateProvider:
                                 raise ValueError("Provider unavailable")
                             body=bytearray()
                             for chunk in response.iter_bytes():
+                                remaining(8)
+                                if monotonic() >= deadline:
+                                    raise RuntimeError("Private forecast request budget exhausted")
                                 body.extend(chunk)
                                 if len(body)>MAX_BYTES:
                                     raise ValueError("Provider response too large")
                             payload=json.loads(body)
-                except (httpx.HTTPError,ValueError,RecursionError) as exc:
+                except (httpx.HTTPError,ValueError,RuntimeError,RecursionError):
+                    count("upstream_errors")
                     raise RuntimeError("HexFPL private projections unavailable; no public fallback applied") from None
                 # Validate before caching. Never cache transport or validation errors.
                 parse_snapshot(payload,weeks,_catalog(data),now)
                 if len(self._cache)>=8:
                     self._cache.clear()
                 self._cache[key]=(monotonic(),payload)
+        finally:
+            self._lock.release()
         return parse_snapshot(payload,weeks,_catalog(data),now)
 
 
