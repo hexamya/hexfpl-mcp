@@ -35,13 +35,13 @@ The default transport remains stdio. To launch the local HTTP server:
 hexfpl-mcp --transport streamable-http --port 8000
 ```
 
-Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 40 standard non-account tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
+Connect a Streamable HTTP-capable MCP client to `http://127.0.0.1:8000/mcp`. The server uses the SDK v1 stateless JSON response mode. No separate framework or external database is required. HTTP exposes 42 standard non-account tools, three reference resources and three prompts; the three local-account tools are **not registered**, even if a local snapshot is configured. The CLI binds only to loopback. Explicit Host and Origin allowlists enable DNS-rebinding protection. The minimum SDK version is raised to 1.27.2 (includes the 1.23.0 fix for CVE-2025-66416).
 
 This is a trusted-local development transport, not an authenticated public service. Do not tunnel, reverse-proxy or expose it to the internet. Public remote deployment requires authorization, TLS, authentication, request limits and deployment-specific security review. Live FPL access still requires provider permission. CI exercises a real loopback connection, protocol discovery, reference reads, prompt retrieval and rejection of untrusted Host/Origin and local-account tool calls; it makes no live FPL requests.
 
 ## MCP-native experience
 
-The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 43 standard tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools and the offline forecast are marked closed-world; tools querying public data are open-world. Resources and prompts are network-free and never include account details.
+The server exposes tools, static reference resources and reusable prompts through the official Python MCP SDK. All 45 standard tools carry read-only/non-destructive annotations (behavioral hints, not access controls). Local account tools and the offline forecast are marked closed-world; tools querying public data are open-world. Resources and prompts are network-free and never include account details.
 
 Resources:
 - `hexfpl://reference/metrics` — metrics, units and interpretation.
@@ -53,11 +53,11 @@ Prompts (user-selected workflows, not automatic tool execution):
 - `differential_research(position="MID", max_price="7.0", max_ownership="10")`
 - `manager_review(entry_id, gameweek)`
 
-Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 43 standard tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
+Client support for listing resources and prompts varies. The same tools remain callable directly. CI tests discovery, resource reads and prompt retrieval over real stdio. All 45 standard tools publish explicit output schemas derived from TypedDict annotations and validated by the SDK. Streamable HTTP is available in trusted-local mode.
 
 ## Structured outputs
 
-All 43 standard tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
+All 45 standard tool return contracts live in `src/hexfpl_mcp/schemas.py`. The SDK derives JSON Schema for `tools/list` and validates structured results using Pydantic. Object outputs keep their existing keys; list outputs keep the SDK v1 `{"result": [...]}` envelope in structuredContent. Text output remains supported by the SDK. Required nullable fields are distinct from optional fields; local account authentication flags are always false. Numeric strings in upstream snapshot metrics are preserved, while derived rates are numbers. Variable lineup diagnostic details retain their existing flexible mapping shape.
 
 CI verifies tool discovery schemas and synthetic public-tool round trips over stdio, with no live FPL calls. Clients must inspect the advertised schema and handle MCP errors separately.
 
@@ -153,6 +153,13 @@ Optional operator-provisioned aggregate cohort and rank files are supported thro
 When `HEXFPL_PRIVATE_API_URL` and `HEXFPL_PRIVATE_API_TOKEN` are configured, one additional data-only tool, `get_hexfpl_predictions`, is registered. It returns paginated forecast rows, not recommendations. The projection provider and its methodology are private; see the [versioned data contract](docs/private-predictions.md). No private address, secret, upstream implementation or model weights are included.
 
 Two new standard tools are independent of any prediction provider: `optimize_multiweek_lineup` and `optimize_multiweek_transfers`. Supply weekly scores from any source, optional captain locks, and configurable utility weights; unknown scores remain unknown. Transfer rankings are bounded, conditional on caller finances and FT, and report search coverage. AI reasoning can combine forecast data with public stats and strategy instead of accepting a black-box recommendation.
+
+## Cup and H2H matches (v0.9.2)
+
+- `get_manager_cup_matches(entry_id, gameweek=None)`: public entry cup match records, qualification state and opponent IDs; missing fixtures do not establish elimination. The upcoming gameweek is identified separately.
+- `get_h2h_matches(league_id, entry_id=None, gameweek=None, page=1, limit=50)`: one public H2H fixtures/results page, checked filters, reported scores, opponent IDs, and pagination.
+
+Uses `entry/{id}/` cup fields and `leagues-h2h-matches/league/{id}/` (unofficial public endpoints; H2H may be unavailable or restricted). No personal account-holder fields or authentication. Scheduled zero scores are not final draws; no inferred cup winner from equal points. Tests are synthetic, not a guarantee of upstream availability. See [FPL API reference](https://github.com/jakesmith1997-sfc/fpl-api).
 
 ## Tools
 

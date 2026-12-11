@@ -7,6 +7,7 @@ import httpx
 
 from .manager import validate_entry, validate_gameweek
 from .advanced import sanitize_memberships, sanitize_standings, validate_league
+from .matchups import sanitize_cup, sanitize_match_rows, sanitize_h2h, validate_h2h
 
 
 class FPLClient:
@@ -22,7 +23,7 @@ class FPLClient:
         self._cache = {}
         self._lock = RLock()
 
-    def _get(self, path: str, ttl: int, expected=dict, profile=False, league=False):
+    def _get(self, path: str, ttl: int, expected=dict, profile=False, league=False, h2h=False):
         with self._lock:
             now = time.monotonic()
             cached = self._cache.get(path)
@@ -56,12 +57,18 @@ class FPLClient:
                           "summary_event_points", "summary_event_rank", "current_event",
                           "started_event", "last_deadline_bank", "last_deadline_value",
                           "last_deadline_total_transfers")
-                memberships = sanitize_memberships(data.get('leagues'))
+                raw_leagues = data.get('leagues')
+                memberships = sanitize_memberships(raw_leagues)
+                if memberships is not None:
+                    memberships['cup'] = sanitize_cup(raw_leagues.get('cup'))
+                    memberships['cup_matches'] = sanitize_match_rows(raw_leagues.get('cup_matches'))
                 data = {key: data[key] for key in fields if key in data}
                 if memberships is not None:
                     data['leagues'] = memberships
             if league:
                 data = sanitize_standings(data)
+            if h2h:
+                data = sanitize_h2h(data)
             if len(self._cache) >= 256:
                 self._cache.pop(next(iter(self._cache)))
             self._cache[path] = (time.monotonic() + ttl, data)
@@ -104,6 +111,15 @@ class FPLClient:
         if kind == "classic":
             path += f"&phase={phase}"
         return self._get(path, 120, league=True)
+
+    def h2h_matches(self, league_id, entry_id=None, gameweek=None, page=1):
+        validate_h2h(league_id, entry_id, gameweek, page)
+        path = f"leagues-h2h-matches/league/{league_id}/?page={page}"
+        if entry_id is not None:
+            path += f"&entry={entry_id}"
+        if gameweek is not None:
+            path += f"&event={gameweek}"
+        return self._get(path, 60, h2h=True)
 
     def close(self):
         with self._lock:

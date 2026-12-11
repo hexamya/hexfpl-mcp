@@ -1297,3 +1297,54 @@ class MultiweekTransferResult(MultiweekUtilityMetadata):
     decision_note: str
     search_complete: bool
     shortlisted_player_ids: list[int]
+
+
+class PublicMatchup(TypedDict):
+    match_id: int
+    gameweek: int
+    league_id: int | None
+    round_name: str | None
+    is_knockout: bool | None
+    is_bye: bool | None
+    entry_1_id: int | None
+    entry_1_name: str | None
+    entry_1_points: int | None
+    entry_2_id: int | None
+    entry_2_name: str | None
+    entry_2_points: int | None
+    reported_winner_id: int | None
+    opponent_entry_id: int | None
+    opponent_team_name: str | None
+    entry_points: int | None
+    opponent_points: int | None
+    result: Literal["unknown", "scheduled", "won", "lost", "draw", "finished", "in_progress"]
+
+
+class ManagerCupResult(TypedDict):
+    entry_id: int
+    gameweek: int | None
+    next_gameweek: int | None
+    data_status: Literal["available", "unavailable"]
+    qualification_state: str | None
+    qualification_gameweek: int | None
+    qualification_rank: int | None
+    qualification_numbers: int | None
+    matches: list[PublicMatchup]
+    analyzed_at_utc: str
+    warnings: list[str]
+
+
+class H2HMatchesResult(TypedDict):
+    league_id: int
+    entry_id: int | None
+    gameweek: int | None
+    next_gameweek: int | None
+    page: int
+    has_next: bool | None
+    data_status: Literal["available"]
+    page_row_count: int
+    matched_row_count: int
+    truncated: bool
+    matches: list[PublicMatchup]
+    analyzed_at_utc: str
+    warnings: list[str]

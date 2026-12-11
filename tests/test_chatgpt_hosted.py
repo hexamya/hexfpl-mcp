@@ -80,5 +80,5 @@ def test_public_catalog(live_data, monkeypatch):
     tools = asyncio.run(server.list_tools())
     expected = {"estimate_points"} | ({t.__name__ for t in PUBLIC_TOOLS} if live_data else set())
     assert {t.name for t in tools} == expected
-    assert len(tools) == (40 if live_data else 1)
+    assert len(tools) == (42 if live_data else 1)
     assert all(t.annotations.readOnlyHint and t.outputSchema for t in tools)
