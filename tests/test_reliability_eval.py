@@ -67,3 +67,25 @@ def test_production_public_catalog_and_offline_dispatch_boundary():
     assert "get_my_team" not in names and "get_hexfpl_predictions" not in names
     assert instructions.startswith("Current-season FPL facts")
     assert execute(BUNDLE, "get_manager_profile", {"entry_id": 1}) == {"status": "fixture_not_supported"}
+
+
+def test_fixture_dispatch_matches_public_argument_name():
+    rows = execute(BUNDLE, "get_fixtures", {"gameweek": 15, "clubs": ["HUL"]})
+    assert {row["id"] for row in rows} == {82, 83}
+    with pytest.raises(ValueError):
+        execute(BUNDLE, "get_fixtures", {"gameweek": 15, "unexpected": True})
+
+
+def test_upstream_error_and_unknown_club_are_distinct():
+    from hexfpl_mcp.alias_eval import run_case
+    broken = dict(BUNDLE, fixture_failure=True)
+    case = dict(BUNDLE["cases"][0], expected_status="upstream_error")
+    messages = iter([
+        {"content": None, "tool_calls": [{"id": "test", "type": "function",
+            "function": {"name": case["tool"], "arguments": json.dumps(case["args"])}}]},
+        {"content": "Fixture data unavailable."},
+    ])
+    report = run_case(broken, case, lambda _: next(messages))
+    assert all(report["checks"].values())
+    assert report["end_to_end_pass"] is None
+    assert execute(broken, "get_next_fixture", {"club": "Unknown FC"})["status"] == "not_found"

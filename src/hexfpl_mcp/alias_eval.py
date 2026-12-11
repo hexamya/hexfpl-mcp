@@ -14,7 +14,7 @@ from pathlib import Path
 
 import httpx
 
-from .workflows import resolve, next_fixture, club_catalog, metadata, replacement
+from .workflows import resolve, club_catalog, metadata, replacement
 from .analytics import search
 from .fixtures import fixture_list
 
@@ -50,13 +50,25 @@ class SyntheticClient:
         return {"history": history[str(pid)]}
 
 
+def _invalid_arguments():
+    raise ValueError("Invalid arguments")
+
+
 def execute(bundle, name, args):
     data = bundle["data"]
     client = SyntheticClient(bundle)
     if name == "get_next_fixture":
         # Pin the clock for chronology. Never let a historical test drift.
         now = datetime.fromisoformat(bundle["now_utc"].replace("Z", "+00:00")) if "now_utc" in bundle else None
-        return next_fixture(data, client.fixtures(), **args, now=now)
+        from .workflows import validate_fixture_query, fixture_for_identity
+        club, gameweek = args["club"], args.get("gameweek")
+        mode = args.get("mode", "next_fpl_gameweek")
+        if set(args) - {"club", "gameweek", "mode"}:
+            raise ValueError("Invalid fixture arguments")
+        validate_fixture_query(club, gameweek, mode)
+        identity = resolve(data, club, "club")
+        fixtures = client.fixtures() if identity["status"] == "resolved" else []
+        return fixture_for_identity(data, fixtures, identity, gameweek, mode, now=now)
     if name == "resolve_entity":
         return resolve(data, **args)
     if name == "get_clubs" and args == {}:
@@ -66,7 +78,8 @@ def execute(bundle, name, args):
     if name == "search_players":
         return search(data, **args)
     if name == "get_fixtures":
-        return fixture_list(data, client.fixtures(), **args)
+        return fixture_list(data, client.fixtures(), args["gameweek"],
+                            n=args.get("n", 1), clubs=args.get("clubs")) if set(args) <= {"gameweek", "n", "clubs"} else _invalid_arguments()
     if name == "get_gameweek" and args == {}:
         return {"current": next((e for e in data["events"] if e.get("is_current")), None),
                 "next": next((e for e in data["events"] if e.get("is_next")), None)}
