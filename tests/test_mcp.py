@@ -23,6 +23,7 @@ def test_tool_discovery():
                 assert all(tool.annotations and tool.annotations.readOnlyHint is True and tool.annotations.destructiveHint is False for tool in response.tools)
                 assert {t.name for t in response.tools if t.annotations.openWorldHint is False} == {"get_account_status", "get_my_profile", "get_my_team", "estimate_points"}
                 assert {tool.name for tool in response.tools} == {
+                    "get_clubs", "resolve_entity", "get_next_fixture", "analyze_player_replacement",
                     "search_players", "get_gameweek", "get_player_stats",
                     "get_fixtures", "get_live_points", "find_differentials", "compare_players",
                     "get_fixture_outlook", "get_manager_profile", "get_manager_team",
