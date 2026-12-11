@@ -48,9 +48,16 @@ def parse_snapshot(payload, weeks, catalog, now):
             or payload["schema_version"]!=1 or payload.get("season")!=SEASON
             or payload.get("gameweeks")!=weeks):
         raise ValueError("Private projection schema, season or gameweeks mismatch")
-    generated = timestamp(payload.get("generated_at_utc"))
-    if generated is None or generated>now or now-generated>MAX_AGE:
-        raise ValueError("Private projection snapshot is missing a fresh generation time")
+    times = {}
+    for key in ("generated_at_utc", "fetched_at_utc", "recorded_at_utc"):
+        value = payload.get(key)
+        parsed = timestamp(value) if value is not None else None
+        if value is not None and parsed is None:
+            raise ValueError("Private projection snapshot has an invalid timestamp")
+        times[key] = parsed
+    known = [value for value in times.values() if value is not None]
+    if not known or known != sorted(known) or known[-1] > now or now - known[0] > MAX_AGE:
+        raise ValueError("Private projection snapshot is missing a valid, fresh timestamp")
     rows = payload.get("players")
     if not isinstance(rows,list) or not 1<=len(rows)<=3000:
         raise ValueError("Invalid private projection player coverage")
@@ -75,7 +82,8 @@ def parse_snapshot(payload, weeks, catalog, now):
             result[pid] = scores
     if not any(v is not None for scores in result.values() for v in scores):
         raise ValueError("No matching private projections")
-    return {"generated_at_utc":generated.isoformat(),"gameweeks":weeks,"scores":result}
+    return {**{key: value.isoformat() if value is not None else None for key, value in times.items()},
+            "gameweeks": weeks, "scores": result}
 
 
 class PrivateProvider:
@@ -123,8 +131,12 @@ class PrivateProvider:
 
 def _meta(snapshot):
     return {"source":"HexFPL private projections","season":SEASON,
-            "generated_at_utc":snapshot["generated_at_utc"],"gameweeks":snapshot["gameweeks"],
+            "generated_at_utc":snapshot["generated_at_utc"],"fetched_at_utc":snapshot["fetched_at_utc"],
+            "recorded_at_utc":snapshot["recorded_at_utc"],
+            "gameweeks":snapshot["gameweeks"],
             "warnings":["Private provider predictions, not observed points or guarantees. Method and upstream data are not disclosed.",
+                        *(["Source generation time is unknown. A recent observation does not establish when the forecast was generated."]
+                          if snapshot["generated_at_utc"] is None else []),
                         "Missing predictions remain unknown; never substitute or repeat ep_next."]}
 
 
