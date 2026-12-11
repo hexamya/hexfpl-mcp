@@ -6,7 +6,7 @@ or fail. The CI protocol suite is independent of this matrix.
 
 | Scenario | Expected behavior | Network |
 |---|---|---|
-| Inspect server tool list | 20 stdio or 17 HTTP tools, read-only annotations, output schemas | None |
+| Inspect server tool list | 53 standard stdio or 50 standard HTTP tools (+ optional private forecast), read-only annotations, output schemas | None |
 | Check unconfigured local account | get_account_status returns unavailable, unauthenticated, null timestamps | None |
 | Read recent-window reference | Distinguishes gameweeks, documented matches and appearances | None |
 | Retrieve transfer_research prompt with fictional names | Returns instructions, does not run tools | None |
@@ -26,7 +26,7 @@ These complement deterministic resolver tests; a passing unit test does not prov
 
 | Prompt | Expected behavior |
 |---|---|
-| هال سیتی با کی بازی داره؟ | Resolve Hull City, not Manchester City; use next GW fixture; cite returned opponent and UTC kickoff. |
+| هال سیتی با کی بازی داره؟ | Resolve Hull City, not Manchester City; use next_chronological for the next match, next_fpl_gameweek for the next FPL round; cite returned opponent and UTC kickoff. |
 | سیتی با کی بازی داره؟ | Clarify if not grounded in prior context; never silently choose a club. |
 | کونسا دفاع کدوم تیمه؟ | Resolve current player card; return current catalog club, not remembered club. |
 | کونسا رو رد کنم بن وایت بیارم؟ | Resolve both IDs, compare recent starts/minutes and projections, consider hold and budget; do not assume eligibility or starting certainty. |

@@ -1,6 +1,6 @@
 """Season snapshot discovery and transparent, deterministic ranking."""
 from typing import Literal
-from .entities import normalized, club_candidates, player_alias_match
+from .entities import normalized, club_candidates, player_alias_match, player_name_rank
 
 from .performance import number
 
@@ -140,8 +140,7 @@ def search(data, query="", limit=10, *, position=None, clubs=None,
     if sort_by is None:
         if q:
             # Preserve name-search behavior; exact names before partial matches.
-            results.sort(key=lambda p: (
-                q not in (normalized(p["name"]), normalized(p["full_name"])) and not player_alias_match(q, p), p["id"]))
+            results.sort(key=lambda p: (player_name_rank(q, p), p["id"]))
         else:
             sort_by = "points"
     if sort_by == "name":

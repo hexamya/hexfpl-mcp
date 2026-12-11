@@ -66,15 +66,20 @@ def club_candidates(teams, query):
         return set()
     def keys(t):
         return {normalized(t["id"]), normalized(t.get("name")), normalized(t.get("short_name"))}
-    exact = {t["id"] for t in teams if q in keys(t)}
-    if exact:
-        return exact
-    targets = _CLUB_ALIASES.get(q, set())
-    # Bare City/United are not identities. Return all plausible current clubs
-    # only to indicate ambiguity (a single candidate still must not auto-resolve).
+    # Bare City/United are not identities, even if a provider uses that label.
     if q in {"city", "united", "سیتی", "یونایتد", "منچستر", "manchester"}:
         return set()
-    return {t["id"] for t in teams if targets.intersection(keys(t))}
+    # Numeric references must be explicitly supplied, not produced by stripping
+    # punctuation (e.g. "-303" must not become club 303).
+    raw = str(query).strip()
+    if q.isdecimal():
+        return {t["id"] for t in teams if raw.isascii() and raw.isdecimal()
+                and raw == str(t["id"])}
+    exact = {t["id"] for t in teams if q in keys(t)}
+    targets = _CLUB_ALIASES.get(q, set())
+    aliases = {t["id"] for t in teams if targets.intersection(keys(t))}
+    # If two distinct identities conflict, fail closed instead of guessing.
+    return exact | aliases
 
 
 # A deliberately bounded seed dictionary. Add verified variants through tests.
@@ -210,4 +215,16 @@ _PLAYER_ALIASES = _alias_index(_PLAYER_GROUPS)
 def player_alias_match(query, player):
     """Match only an exact curated alias against current catalog names."""
     targets = _PLAYER_ALIASES.get(query, set())
-    return bool(targets.intersection({normalized(player["name"]), normalized(player["full_name"])}))
+    # Never attach a person's alias to another player's recycled short name.
+    # Registry targets are full names; short targets may still be search keys.
+    full = normalized(player["full_name"])
+    return bool(full and " " in full and full in targets)
+
+
+def player_name_rank(query, player):
+    """Exact catalog name, verified full-name alias, then discovery-only partial."""
+    if query in {normalized(player["name"]), normalized(player["full_name"])}:
+        return 0
+    if player_alias_match(query, player):
+        return 1
+    return 2

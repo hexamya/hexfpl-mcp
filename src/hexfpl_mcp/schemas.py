@@ -1445,8 +1445,10 @@ class ClubCatalogResult(TypedDict):
 class EntityResolutionResult(TypedDict):
     query: str
     kind: Literal["club", "player"]
-    status: Literal["resolved", "ambiguous", "not_found"]
+    status: Literal["resolved", "ambiguous", "not_found", "confirmation_required"]
     match_count: int
+    match_type: NotRequired[str]
+    truncated: NotRequired[bool]
     clubs: list[ClubIdentity]
     players: list[PlayerIdentity]
     metadata: WorkflowMetadata
@@ -1467,6 +1469,8 @@ class NextFixtureResult(TypedDict):
     gameweek: int | None
     fixtures: list[NamedFixture]
     status: str
+    mode: NotRequired[Literal["next_fpl_gameweek", "next_chronological", "specific_gameweek"]]
+    warnings: NotRequired[list[str]]
 
 
 class ReplacementEvidence(TypedDict):

@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from .analytics import cards, search
 from .entities import club_candidates, normalized, player_alias_match
-from .fixtures import fixture_list, analyze_fixtures
+from .fixtures import fixture_list, analyze_fixtures, chronological_fixture_list, validate_range
 from .performance import analyze, timestamp
 from .captain import next_event
 
@@ -25,23 +25,46 @@ def club_catalog(data):
     return [club_card(t) for t in sorted(data["teams"], key=lambda t: t["name"])]
 
 
+def validate_entity_query(query):
+    if not isinstance(query, str) or not normalized(query) or len(query) > 160:
+        raise ValueError("Supply a searchable entity name of at most 160 characters")
+
+
 def resolve(data, query, kind):
-    if not isinstance(query, str) or not query.strip() or len(query) > 160:
-        raise ValueError("Supply a nonempty entity name of at most 160 characters")
+    validate_entity_query(query)
     if kind not in ("club", "player"):
         raise ValueError("Unknown entity kind")
+    match_type = "none"
     if kind == "club":
         ids = club_candidates(data["teams"], query)
         matches = [t for t in club_catalog(data) if t["id"] in ids]
         players = []
+        match_type = "catalog_or_alias" if matches else "none"
     else:
         matches = []
         catalog = cards(data)
         q = normalized(query)
-        exact = [p for p in catalog if q in {normalized(p["name"]), normalized(p["full_name"])}
-                 or player_alias_match(q, p) or (query.isascii() and query.isdigit() and p["id"] == int(query))]
-        players = exact if exact else [p for p in catalog if q and all(
-            token in normalized(p["name"] + " " + p["full_name"]) for token in q.split())]
+        raw = query.strip()
+        if q.isdecimal():
+            players = [p for p in catalog if raw.isascii() and raw.isdecimal()
+                       and raw == str(p["id"])]
+            match_type = "id" if players else "none"
+        else:
+            exact = [p for p in catalog if q in {normalized(p["name"]), normalized(p["full_name"])}]
+            aliases = [p for p in catalog if player_alias_match(q, p)]
+            exact_ids, alias_ids = {p["id"] for p in exact}, {p["id"] for p in aliases}
+            ids = exact_ids | alias_ids
+            if ids:
+                players = [p for p in catalog if p["id"] in ids]
+                match_type = ("conflict" if exact_ids and alias_ids - exact_ids
+                              else "exact" if exact else "alias")
+            else:
+                # Whole-token partial matches are suggestions only, never identity.
+                tokens = q.split()
+                players = [p for p in catalog if all(
+                    token in normalized(p["name"] + " " + p["full_name"]).split()
+                    for token in tokens)]
+                match_type = "partial" if players else "none"
         by_club = {t["id"]: t["name"] for t in data["teams"]}
         players = [{"id": p["id"], "name": p["full_name"], "short_name": p["name"],
                     "club_id": p["team_id"], "club_name": by_club.get(p["team_id"]),
@@ -49,31 +72,77 @@ def resolve(data, query, kind):
                     "price_m": p["price_m"]} for p in sorted(players, key=lambda p:p["id"])]
     count = len(matches) + len(players)
     generic_club = kind == "club" and normalized(query) in {"city", "united", "سیتی", "یونایتد", "منچستر", "manchester"}
-    status = "resolved" if count == 1 and not generic_club else "ambiguous" if count > 1 or generic_club else "not_found"
+    if generic_club or count > 1:
+        status = "ambiguous"
+    elif count == 1:
+        status = "confirmation_required" if match_type == "partial" else "resolved"
+    else:
+        status = "not_found"
     return {"query": query, "kind": kind, "status": status, "match_count": count,
+            "match_type": match_type, "truncated": count > 20,
             "clubs": matches[:20], "players": players[:20],
             "metadata": metadata(data),
             "message": "Use the resolved ID." if status == "resolved" else "Do not substitute another entity. Ask for clarification or use a faithful canonical name."}
 
 
-def next_fixture(data, fixtures, club, gameweek=None):
-    identity = resolve(data, club, "club")
-    result = {"identity": identity, "gameweek": None, "fixtures": [], "status": identity["status"]}
+def validate_fixture_query(club, gameweek, mode):
+    validate_entity_query(club)
+    if mode not in ("next_fpl_gameweek", "next_chronological"):
+        raise ValueError("Unknown fixture mode")
+    if gameweek is not None:
+        if mode == "next_chronological" or type(gameweek) is not int:
+            raise ValueError("An explicit integer gameweek requires next_fpl_gameweek mode")
+        validate_range(gameweek, 1)
+
+
+def fixture_for_identity(data, fixtures, identity, gameweek=None, mode="next_fpl_gameweek", *, now=None):
+    effective_mode = "specific_gameweek" if gameweek is not None else mode
+    result = {"identity": identity, "gameweek": None, "fixtures": [],
+              "status": identity["status"], "mode": effective_mode, "warnings": []}
     if identity["status"] != "resolved":
         return result
-    gw = gameweek if gameweek is not None else next_event(data)["id"]
-    result["gameweek"] = gw
     club_id = identity["clubs"][0]["id"]
     names = {t["id"]: t["name"] for t in data["teams"]}
-    for f in fixture_list(data, fixtures, gw, clubs=[str(club_id)]):
+    if mode == "next_chronological":
+        rows, status, warnings = chronological_fixture_list(data, fixtures, club_id, now=now)
+        result["status"] = status
+        result["warnings"] = warnings
+        if rows and len({f["gameweek"] for f in rows}) == 1:
+            result["gameweek"] = rows[0]["gameweek"]
+    else:
+        if gameweek is None:
+            upcoming = [e for e in data.get("events", []) if e.get("is_next") is True]
+            if not upcoming:
+                result["status"] = "no_upcoming_gameweek"
+                result["warnings"].append("Catalog has no published next FPL gameweek; season end or missing data is possible.")
+                return result
+            try:
+                gameweek = next_event(data)["id"]
+            except ValueError:
+                result["status"] = "invalid_gameweek_state"
+                return result
+        result["gameweek"] = gameweek
+        rows = fixture_list(data, fixtures, gameweek, clubs=[str(club_id)])
+        result["status"] = "available" if rows else "no_assigned_fixture"
+        if any(f.get("event") is None and f.get("finished") is not True
+               and club_id in (f.get("team_h"), f.get("team_a")) for f in fixtures):
+            result["warnings"].append("Club has unassigned fixtures; published gameweek schedule may change.")
+        if not rows:
+            result["warnings"].append("No published fixture assigned to this gameweek; data may be incomplete.")
+    for f in rows:
         home = f["home_id"] == club_id
         opponent_id = f["away_id"] if home else f["home_id"]
         result["fixtures"].append({**f, "home_name": names.get(f["home_id"]),
             "away_name": names.get(f["away_id"]), "opponent_id": opponent_id,
             "opponent_name": names.get(opponent_id), "venue": "H" if home else "A",
             "club_fdr": f["home_fdr"] if home else f["away_fdr"]})
-    result["status"] = "available" if result["fixtures"] else "no_assigned_fixture"
     return result
+
+
+def next_fixture(data, fixtures, club, gameweek=None, mode="next_fpl_gameweek", *, now=None):
+    validate_fixture_query(club, gameweek, mode)
+    return fixture_for_identity(data, fixtures, resolve(data, club, "club"),
+                                gameweek, mode, now=now)
 
 
 def replacement(client, data, outgoing, candidates=None, clubs=None, max_price=None, n=5, horizon=5, limit=4):
